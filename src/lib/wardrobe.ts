@@ -364,10 +364,15 @@ export function frontPhrase(id: string): string {
   if (id.includes("jeans")) return "the front of his jeans";
   if (id.includes("trousers") || id.includes("formal")) return "the front of his trousers";
   if (id.includes("track")) return "the front of his track pants";
+  if (id.includes("hoodie")) return "the front of his hoodie";
+  if (id.includes("polo")) return "the front of his polo";
   if (id.includes("mundu")) return "the fold at the front of his mundu";
   if (id.includes("veshti")) return "the fold at the front of his veshti";
   if (id.includes("dhoti")) return "the fold at the front of his dhoti";
+  if (id.includes("angavastram")) return "the end of his angavastram";
+  if (id.includes("shawl")) return "the edge of his shawl";
   if (id.includes("kurta")) return "the front of his kurta";
   if (id.includes("jubba")) return "the front of his jubba";
+  if (id.includes("shirt")) return "the front of his shirt";
   return "the front of his clothing";
 }

@@ -45,6 +45,7 @@ export const BASE: Partial<Record<PoseTag, string>> = {
   "kneeling-low": "she is low with her chest down and her forearms braced",
   "lying-back": "she lies on her back, knees raised and parted, one hand above her head",
   "kneeling-upright": "she kneels upright, weight on her heels, hands resting on her own thighs",
+  lifted: "he carries her, her legs locked round his waist, her arms round his neck",
   "chair-sit": "he sits back in the chair, she kneels between his knees",
   "standing-front": "both stand upright and close",
   "standing-back": "both stand upright, he stands directly behind her, chest to her back",
@@ -72,7 +73,6 @@ export const CONTACT_TAGS: PoseTag[] = [
 export const FRONT_ACTIONS: ContactAction[] = [
   "missionary",
   "cowgirl",
-  "spoon",
   "lotus",
   "chair",
   "edge-of-bed",
@@ -99,6 +99,7 @@ export const BREAST_ACTIONS: ContactAction[] = [
 /** Contacts whose camera is behind her; these use a garment's rear state. */
 export const REAR_ACTIONS: ContactAction[] = [
   "from-behind",
+  "spoon",
   "buttock-press",
   "crease-press",
   "asshole-lick",

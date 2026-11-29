@@ -215,8 +215,8 @@ export function Lens() {
       hair: hairs[0]!,
       face: FACES[0]!,
       body: BODY[0]!,
-      colour: COLOURS[0]!,
-      maleColour: MCOLOURS[0]!,
+      colour: "ivory white",
+      maleColour: "navy blue",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewKey]);
