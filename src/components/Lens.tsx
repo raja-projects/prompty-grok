@@ -54,7 +54,7 @@ const human = (t: string) =>
   t.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 const chip = (on: boolean) =>
-  `shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+  `whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
     on
       ? "border-[#7ff0d8] text-[#7ff0d8]"
       : "border-[#232b35] text-[#8d9aa8] hover:border-[#3a4552]"
@@ -294,7 +294,7 @@ export function Lens() {
       </div>
 
       <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">cast</p>
-      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-1.5">
         {MIXES.map((m) => (
           <button key={m} type="button" onClick={() => patch((p) => ({ ...p, genderMix: m }))} className={chip(s.genderMix === m)}>
             {MIX_LABEL[m]}
@@ -312,7 +312,7 @@ export function Lens() {
       </div>
 
       <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">action</p>
-      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-1.5">
         <button type="button" onClick={() => setAction("")} className={chip(action === "")}>
           shuffle
         </button>
@@ -324,7 +324,7 @@ export function Lens() {
       </div>
 
       <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">light</p>
-      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-1.5">
         <button type="button" onClick={() => setLightPin("")} className={chip(lightPin === "")}>
           spot default
         </button>
@@ -336,7 +336,7 @@ export function Lens() {
       </div>
 
       <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">dress</p>
-      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-1.5">
         <button type="button" onClick={() => setDressPin("")} className={chip(dressPin === "")}>
           shuffle
         </button>
@@ -468,7 +468,7 @@ export function Lens() {
           {/* centre */}
           <main className="flex min-w-0 flex-col gap-3">
             {Object.keys(rolls).length ? (
-              <div className="no-bar flex gap-1.5 overflow-x-auto text-[10px]">
+              <div className="flex flex-wrap gap-1.5 text-[10px]">
                 {Object.keys(rolls).map((n) => (
                   <span
                     key={n}
@@ -543,7 +543,7 @@ export function Lens() {
             </div>
 
             {/* vantage strip */}
-            <div className="no-bar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => patch((p) => ({ ...p, vantage: "" }))}
