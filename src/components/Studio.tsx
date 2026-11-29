@@ -15,7 +15,7 @@ import {
 } from "@/lib/camera";
 import { TOUCH, type TouchKey } from "@/lib/touches";
 import { femaleDresses } from "@/lib/wardrobe";
-import { resolveVantage } from "@/lib/vantages";
+import { VANTAGES, resolveVantage } from "@/lib/vantages";
 import {
   DEFAULTS,
   clampAge,
@@ -121,7 +121,7 @@ export function Studio() {
 
   const makeCard = (locked: boolean): Card => {
     const v = resolveVantage(
-      { povMode: s.pov, vantageId: "", placeId: s.room },
+      { povMode: s.pov, vantageId: s.vantage, placeId: s.room },
       5,
       false,
       ROOM_BIAS[s.room],
@@ -206,7 +206,7 @@ export function Studio() {
       case "pov":
         return s.pov === "voyeur" ? "Hidden (voyeur)" : "Direct (real)";
       case "vantage":
-        return s.vantage || "auto";
+        return VANTAGES.find((v) => v.id === s.vantage)?.label ?? "auto";
     }
   };
 
@@ -244,7 +244,13 @@ export function Studio() {
           { id: "real", label: "Direct / real" },
         ];
       case "vantage":
-        return [{ id: "auto", label: "Auto" }];
+        return [
+          { id: "auto", label: "Auto" },
+          ...VANTAGES.filter((v) => v.modes.includes(s.pov)).map((v) => ({
+            id: v.id,
+            label: v.label,
+          })),
+        ];
     }
   };
 
