@@ -46,6 +46,7 @@ export interface Settings {
   maleColour: string;
   pov: Pov;
   vantage: string;
+  gemini: boolean;
 }
 
 export type LockKey = "noDim" | "ethnicity" | "light";
@@ -58,7 +59,7 @@ export const DEFAULTS: Settings = {
   bodyNote: "",
   room: "bedroom",
   surface: "bed",
-  light: "window",
+  light: "tungsten",
   noDim: true,
   femaleDress: "cotton-saree",
   maleDress: "shirt-jeans",
@@ -76,6 +77,7 @@ export const DEFAULTS: Settings = {
   maleColour: "",
   pov: "voyeur",
   vantage: "",
+  gemini: true,
 };
 
 export const LOCKS: LockKey[] = ["ethnicity", "noDim"];

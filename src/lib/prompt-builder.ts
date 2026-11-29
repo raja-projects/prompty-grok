@@ -22,7 +22,7 @@ import {
 } from "./people";
 import { applyKnownFaceLocks, defaultFaceCutId, getFaceCut, isKnownFaceId } from "./face-cuts";
 import { getDress } from "./dresses";
-import { getPlaceById, randomPlace, tierOf, type PlaceTier } from "./places";
+import { getPlaceById, randomPlace, tierOf, vantageBias, type PlaceTier } from "./places";
 import { resolveVantage } from "./vantages";
 import {
   DEFAULT_NEGATIVE,
@@ -231,7 +231,8 @@ export function buildPrompts(state: SceneFormState): BuiltPrompts {
   const vantage = resolveVantage(
     state,
     Math.max(placeTier, needTier) as PlaceTier,
-    guarded && state.povMode === "voyeur"
+    guarded && state.povMode === "voyeur",
+    place ? vantageBias(place) : []
   );
 
   const regions = regionCues(state.regionIds);

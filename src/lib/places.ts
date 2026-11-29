@@ -229,3 +229,23 @@ export function tierOf(p: PlaceItem): PlaceTier {
   if (T2.test(hay)) return 2;
   return 1;
 }
+
+/** Preferred vantages for a place family. Biases the pool, never forces it. */
+export function vantageBias(p: PlaceItem): string[] {
+  const id = p.id;
+  if (/(hotel|corridor|retiring|pg-corridor|stairwell|stair-landing|underpass|alcove)/.test(id))
+    return ["keyhole", "door-crack", "mirror-edge", "curtain-gap"];
+  if (/(balcony|rooftop|terrace)/.test(id))
+    return ["balcony-rail", "washing-line", "window-glass"];
+  if (/(car-|taxi|auto-|bike-|suv|bus|metro|train|ferry)/.test(id))
+    return ["car-seat-gap", "seat-backs", "window-glass"];
+  if (/(theater|theatre|cinema|multiplex|stadium|cricket)/.test(id))
+    return ["seat-backs", "pillar"];
+  if (/(beach|backwaters|jetty|pier|pond|riverside|waterfall|dam|boat)/.test(id))
+    return ["reeds", "between-cars", "pillar", "mesh-fence"];
+  if (/(park|garden|botanical|zoo|hills|trekking|orchard|plantation|grove|cane-field|paddy)/.test(id))
+    return ["foliage", "mesh-fence", "pillar", "reeds"];
+  if (/(bedroom|bathroom|kitchen|jacuzzi|cabana|shower|spa-|boat-house|storeroom)/.test(id))
+    return ["door-crack", "mirror-edge", "slats", "curtain-gap"];
+  return [];
+}

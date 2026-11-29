@@ -51,7 +51,8 @@ export function vantagesFor(mode: PovMode): Vantage[] {
 export function resolveVantage(
   state: { povMode: PovMode; vantageId?: string; placeId?: string; actionId?: string },
   tier: number,
-  forceVoyeur: boolean
+  forceVoyeur: boolean,
+  preferred: string[] = []
 ): Vantage {
   const mode: PovMode = forceVoyeur ? "voyeur" : state.povMode;
   const explicit = VANTAGES.find(
@@ -61,7 +62,9 @@ export function resolveVantage(
   const inTier = VANTAGES.filter(
     (v) => v.modes.includes(mode) && v.tiers.includes(tier as VantageTier)
   );
-  const pool = inTier.length ? inTier : VANTAGES.filter((v) => v.modes.includes(mode));
+  const base = inTier.length ? inTier : VANTAGES.filter((v) => v.modes.includes(mode));
+  const hits = base.filter((v) => preferred.includes(v.id));
+  const pool = hits.length ? hits : base;
   const seed = `${mode}|${tier}|${state.placeId ?? ""}|${state.actionId ?? ""}`;
   let h = 0;
   for (let i = 0; i < seed.length; i += 1) h = (h * 31 + seed.charCodeAt(i)) % 100000;

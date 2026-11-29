@@ -27,6 +27,15 @@ import { TOUCH } from "./touches";
 import { applyCast, castFor } from "./pronoun";
 import { resolveVantage } from "./vantages";
 
+const ROOM_BIAS: Record<Settings["room"], string[]> = {
+  bedroom: ["door-crack", "mirror-edge", "curtain-gap"],
+  kitchen: ["door-crack", "curtain-gap"],
+  bathroom: ["door-crack", "mirror-edge"],
+  balcony: ["balcony-rail", "window-glass"],
+};
+
+const GEMINI_TAIL = ", phone photo, no flash, natural grain";
+
 const TITLE: Record<Settings["room"], string> = {
   bedroom: "Editorial bedroom photograph",
   kitchen: "Editorial kitchen photograph",
@@ -231,6 +240,7 @@ export function assemblePrompt(
     { povMode: s.pov, vantageId: s.vantage, placeId: s.room },
     5,
     false,
+    ROOM_BIAS[s.room],
   );
   const head = `${cap(v.prompt)}. ${TITLE[s.room]} of ${subject(s)}. ${cap(dress(s, contact))}.`;
   const cam = cap(cameraClause(s, tag, contact));
@@ -251,7 +261,7 @@ export function assemblePrompt(
   const sheetClause = sheet ? ` ${SHEET_RULE}.` : "";
 
   return {
-    prompt: `${head} ${geometry}.${sheetClause} ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`,
+    prompt: `${head} ${geometry}.${sheetClause} ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`,
     negative: NEGATIVE,
     pose: tag,
     sheet,
