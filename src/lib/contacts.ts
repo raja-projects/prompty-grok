@@ -29,10 +29,10 @@ export type ContactAction =
 /** Woman-only base. The man is added by the contact clause. */
 export const BASE: Partial<Record<PoseTag, string>> = {
   "all-fours": "she is on all fours, knees wide apart, hips lifted high and back dipped deep",
-  "bent-forward": "she stands bent forward with her palms flat on the counter, back flat, hips pushed back",
+  "bent-forward": "she stands bent forward with her palms flat on the surface in front of her, back flat, hips pushed back",
   "side-lying": "they lie on their sides facing the same way, her back to his chest, her top knee hooked over his hip, her head turned back over her shoulder",
-  "seated-edge": "she sits at the edge of the bed, leaning forward on her elbows, hips near the edge",
-  "seated-edge-back": "she sits at the edge of the bed, leaning back on her hands, knees apart",
+  "seated-edge": "she sits at the edge of the surface, leaning forward on her elbows, hips near the edge",
+  "seated-edge-back": "she sits at the edge of the surface, leaning back on her hands, knees apart",
   "kneeling-low": "she is low with her chest down and her forearms braced",
   "lying-back": "she lies on her back, knees raised and parted, one hand above her head",
   "kneeling-upright": "she kneels upright, weight on her heels, hands resting on her own thighs",
@@ -360,7 +360,7 @@ export const CONTACT: Record<ContactAction, ContactDef> = {
     label: "Spank",
     camera: "back-low",
     framing: "3/4-body",
-    poses: ["all-fours", "bent-forward", "prone", "table-brace", "straddle-away"],
+    poses: ["all-fours", "bent-forward", "prone", "table-brace", "straddle-away", "lap-facing"],
     clauses: {
       "all-fours": "his palm comes down flat on her backside, the cloth snapping tight, her hips jolting forward",
       "bent-forward": "his palm comes down flat on her backside from behind, the cloth snapping tight",

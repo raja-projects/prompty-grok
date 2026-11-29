@@ -145,7 +145,9 @@ export function Lens() {
       : [];
     const p = actionPoses.length
       ? pick(actionPoses, "standing-front" as PoseTag)
-      : pick(allowed ?? POSES, "standing-front" as PoseTag);
+      : c
+        ? pick(CONTACT[c].poses, "standing-front" as PoseTag)
+        : pick(allowed ?? POSES, "standing-front" as PoseTag);
 
     const l = (lightPin || pick(spot.lights, s.light)) as Light;
     const dresses = femaleDresses(s.femaleAge);

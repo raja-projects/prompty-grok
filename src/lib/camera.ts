@@ -154,7 +154,7 @@ export const POSE_CAMERA: Record<
   "bent-forward": {
     cameraAngle: "side",
     framing: "3/4-body",
-    note: "she is bent forward braced on the furniture, back flat, hips pushed back; he stands behind gripping her waist with both hands; her head turned to the camera",
+    note: "she is bent forward braced on whatever is in front of her, back flat, hips pushed back; he stands behind gripping her waist with both hands; her head turned to the camera",
   },
   "all-fours": {
     cameraAngle: "side",
@@ -224,12 +224,12 @@ export const POSE_CAMERA: Record<
   "seated-edge": {
     cameraAngle: "side",
     framing: "3/4-body",
-    note: "she sits at the edge of the bed with her feet on the floor; he stands between her parted knees, her calves hooked around his legs; her face to the camera",
+    note: "she sits at the edge of the surface with her feet down; he stands between her parted knees, her calves hooked around his legs; her face to the camera",
   },
   "seated-edge-back": {
     cameraAngle: "side",
     framing: "3/4-body",
-    note: "she sits at the edge of the bed, leaning back on her hands, knees apart; he stands between her knees",
+    note: "she sits at the edge of the surface, leaning back on her hands, knees apart; he stands between her knees",
   },
   "oral-giving": {
     cameraAngle: "3/4",

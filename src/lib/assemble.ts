@@ -207,6 +207,7 @@ function stripRed(t: string): string {
     .replace(/\s+,/g, ",")
     .replace(/,\s*,/g, ",")
     .replace(/\.\s*\./g, ".")
+    .replace(/(^|\s)-(?=\w)/g, "$1")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
@@ -276,11 +277,15 @@ export function assemblePrompt(
 
   const raw = cap(mods.length ? `${withCast}; ${mods.join("; ")}` : withCast) + hands;
   const geometry = s.expressions ? raw : stripExpressions(raw);
-  const sheet = coverNeedsSheet(s.covering, contact);
+  const bed =
+    /bedroom|lodge-room|hotel-room|hostel-room|serviced-apt|jacuzzi|spa-room/.test(
+      place?.id ?? s.room,
+    );
+  const sheet = coverNeedsSheet(s.covering, contact) && bed;
 
   const tier = place?.tier ?? 5;
   const bias = place?.vantages ?? ROOM_BIAS[s.room];
-  const secluded = !!contact && tier <= 3;
+  const secluded = !!contact && tier <= 3 && s.pov !== "real";
   const v = resolveVantage(
     { povMode: s.pov, vantageId: s.vantage, placeId: place?.id ?? s.room },
     tier,
