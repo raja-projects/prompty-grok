@@ -14,7 +14,7 @@ export type Light =
   | "led-strip"
   | "moonlight"
   | "lantern";
-export type Covering = "pallu-hip" | "saree-waist" | "bedsheet" | "none";
+export type Covering = "full" | "sexy" | "changing" | "auto";
 export type Garment = "saree" | "half-saree" | "churidar" | "kurta-skirt";
 export type Ratio = "1:1" | "4:5" | "9:16";
 export type Pov = "voyeur" | "real";
@@ -65,7 +65,7 @@ export const DEFAULTS: Settings = {
   maleDress: "shirt-jeans",
   femaleHair: "loose",
   maleHair: "side-part",
-  covering: "pallu-hip",
+  covering: "auto",
   camera: "auto",
   cameraOverride: "",
   ratio: "1:1",
@@ -108,6 +108,10 @@ export function loadSettings(): Settings {
       ...DEFAULTS,
       ...parsed,
       femaleAge: clampAge(parsed.femaleAge ?? DEFAULTS.femaleAge),
+      covering:
+        parsed.covering && parsed.covering in COVER_LABEL
+          ? parsed.covering
+          : DEFAULTS.covering,
       maleAge: clampMaleAge(parsed.maleAge ?? DEFAULTS.maleAge),
     };
   } catch {
@@ -178,10 +182,10 @@ export const LIGHT_LABEL: Record<Light, string> = {
 };
 
 export const COVER_LABEL: Record<Covering, string> = {
-  "pallu-hip": "pallu across her hip",
-  "saree-waist": "saree open at the waist",
-  bedsheet: "bedsheet only",
-  none: "no cover",
+  full: "full dress",
+  sexy: "sexy dressing",
+  changing: "dress changing",
+  auto: "adjust to action",
 };
 
 export const COLOURS = [

@@ -59,6 +59,27 @@ export const CONTACT_TAGS: PoseTag[] = [
   "dick-hold",
 ];
 
+/** Front-facing contacts: the cloth clears above the hips. */
+export const FRONT_ACTIONS: ContactAction[] = [
+  "fingering-front",
+  "pussy-lick",
+  "pussy-press-front",
+  "thigh-kiss",
+  "navel-lick",
+  "foot-hold",
+  "dick-suck",
+  "dick-hold",
+];
+
+/** Chest contacts: the cloth comes down off the shoulder. */
+export const BREAST_ACTIONS: ContactAction[] = [
+  "breast-press",
+  "breast-suck",
+  "nipple-pinch",
+  "nipple-tongue",
+  "armpit-lick",
+];
+
 /** Contacts whose camera is behind her; these use a garment's rear state. */
 export const REAR_ACTIONS: ContactAction[] = [
   "buttock-press",

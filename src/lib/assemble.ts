@@ -13,16 +13,18 @@ import {
   SHEET_RULE,
   type PoseTag,
 } from "./camera";
-import { coverPhrase, coverNeedsSheet } from "./cover";
+import { clothState, coverNeedsSheet, type CoverOpts } from "./cover";
 import {
   CONTACT,
   CONTACT_CAMERA,
   BASE,
+  FRONT_ACTIONS,
+  BREAST_ACTIONS,
   REAR_ACTIONS,
   type ContactAction,
 } from "./contacts";
 import { MODIFIER, type ModifierKey } from "./modifiers";
-import { findDress, findHair, femaleDresses, frontPhrase } from "./wardrobe";
+import { findDress, findHair, femaleDresses, frontPhrase, type DressDef } from "./wardrobe";
 import { TOUCH } from "./touches";
 import { applyCast, castFor } from "./pronoun";
 import { resolveVantage } from "./vantages";
@@ -98,28 +100,39 @@ function tint(state: string, colour: string): string {
   return state.replace(/^(the [a-z-]+)/, `$1 in ${colour}`);
 }
 
-/** A second woman's garment, so ff never shows one woman undressed twice. */
-function otherWomanDress(s: Settings, rear: boolean): string {
-  const list = femaleDresses(s.femaleAge);
-  const other = list.find((d) => d.id !== s.femaleDress) ?? list[0];
-  const state = rear && other.rear ? other.rear : other.state;
-  const label = other ? `${other.label.toLowerCase()}, ` : "";
-  return `${label}${tint(state, s.femaleColour)}`;
+/** Garment name plus where the cloth sits. Never anatomy, only cloth. */
+function cloth(
+  d: DressDef | undefined,
+  colour: string,
+  level: Settings["covering"],
+  opts: CoverOpts,
+): string {
+  const state = clothState(level, opts);
+  if (!d) return state;
+  return `${d.label.toLowerCase()}${colour ? ` in ${colour}` : ""}, ${state}`;
 }
 
 function dress(s: Settings, contact?: ContactAction): string {
-  const d = findDress(s.femaleAge, s.femaleDress, true);
   const rear = !!contact && REAR_ACTIONS.includes(contact);
-  const state = d ? (rear && d.rear ? d.rear : d.state) : "";
-  const label = d ? `${d.label.toLowerCase()}, ` : "";
-  const cover =
-    s.covering === "bedsheet" || s.covering === "none"
-      ? coverPhrase(s.covering, s.femaleAge)
-      : `${label}${tint(state, s.femaleColour)}`;
+  const opts: CoverOpts = {
+    rear,
+    front: !!contact && FRONT_ACTIONS.includes(contact),
+    breast: !!contact && BREAST_ACTIONS.includes(contact),
+    age: s.femaleAge,
+  };
+
+  const cover = cloth(
+    findDress(s.femaleAge, s.femaleDress, true),
+    s.femaleColour,
+    s.covering,
+    opts,
+  );
 
   if (s.genderMix === "solo-f") return cover;
   if (s.genderMix === "ff") {
-    return `${cover}; the other woman in ${otherWomanDress(s, rear)}`;
+    const list = femaleDresses(s.femaleAge);
+    const other = list.find((x) => x.id !== s.femaleDress) ?? list[0];
+    return `${cover}; the other woman in ${cloth(other, s.femaleColour, "sexy", opts)}`;
   }
 
   const m = findDress(s.maleAge, s.maleDress, false);
@@ -262,7 +275,7 @@ export function assemblePrompt(
 
   const raw = cap(mods.length ? `${withCast}; ${mods.join("; ")}` : withCast) + hands;
   const geometry = s.expressions ? raw : stripExpressions(raw);
-  const sheet = coverNeedsSheet(s.covering, s.femaleAge);
+  const sheet = coverNeedsSheet(s.covering, contact);
 
   const tier = place?.tier ?? 5;
   const bias = place?.vantages ?? ROOM_BIAS[s.room];
