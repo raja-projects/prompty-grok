@@ -48,8 +48,6 @@ type ChipKey =
   | "pov"
   | "vantage";
 
-
-
 const CHIP_LABEL: Record<ChipKey, string> = {
   cast: "Cast",
   room: "Room",

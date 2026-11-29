@@ -48,17 +48,21 @@ export function vantagesFor(mode: PovMode): Vantage[] {
   return VANTAGES.filter((v) => v.modes.includes(mode));
 }
 
-/** Legal vantages for a mode at a tier. Room preference beats tier. */
+/** Legal vantages for a mode at a tier. Room preference is weighted, not exclusive. */
 export function vantagePool(
   mode: PovMode,
   tier: number,
   preferred: string[] = []
 ): Vantage[] {
   const modePool = VANTAGES.filter((v) => v.modes.includes(mode));
-  const hits = modePool.filter((v) => preferred.includes(v.id));
-  if (hits.length) return hits;
   const inTier = modePool.filter((v) => v.tiers.includes(tier as VantageTier));
-  return inTier.length ? inTier : modePool;
+  const extra = modePool.filter(
+    (v) => preferred.includes(v.id) && !inTier.includes(v)
+  );
+  const base = inTier.length ? [...inTier, ...extra] : modePool;
+  const bias = base.filter((v) => preferred.includes(v.id));
+  // Bias entries appear twice, so the room leans its own way without excluding others.
+  return [...bias, ...base];
 }
 
 export function resolveVantage(
