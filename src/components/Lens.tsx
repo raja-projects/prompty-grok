@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { assemblePrompt } from "@/lib/assemble";
 import { CONTACT, CONTACT_TAGS, type ContactAction } from "@/lib/contacts";
-import { CAMERA_ANGLES, FRAMINGS, POSE_CAMERA, type PoseTag } from "@/lib/camera";
+import { CAMERA_ANGLES, FRAMINGS, POSE_CAMERA, type CameraAngle, type PoseTag } from "@/lib/camera";
 import { TOUCH } from "@/lib/touches";
-import { BODY, FACES } from "@/lib/faces";
+import { BODY, FACES, TONES } from "@/lib/faces";
 import { femaleDresses, femaleHairStyles, maleDresses, maleHairStyles, type DressDef } from "@/lib/wardrobe";
 import { VANTAGES, vantagePool } from "@/lib/vantages";
 import { SPOTS, SPOT_GROUPS, TIER_LABEL, spotById } from "@/lib/spots";
@@ -83,6 +83,20 @@ interface Slot {
   body: string;
   colour: string;
   maleColour: string;
+  region?: Ethnicity;
+  age?: number;
+  tone?: string;
+}
+
+interface Seed {
+  vantage: string;
+  pose: PoseTag;
+  action?: ContactAction;
+  light: Light;
+  dress: string;
+  colour: string;
+  maleColour: string;
+  cam?: CameraAngle;
 }
 
 interface Frame {
@@ -92,6 +106,7 @@ interface Frame {
   negative: string;
   kept: boolean;
   light: Light;
+  seed: Seed;
 }
 
 export function Lens() {
@@ -102,6 +117,7 @@ export function Lens() {
   const [dial, setDial] = useState(false);
   const [action, setAction] = useState<string>("");
   const [sub, setSub] = useState<string>("");
+  const [opt, setOpt] = useState({ region: "", age: "", tone: "", hair: "" });
   const [lightPin, setLightPin] = useState<string>("");
   const [dressPin, setDressPin] = useState<string>("");
   const [hairPin, setHairPin] = useState<string>("");
@@ -140,6 +156,54 @@ export function Lens() {
     : undefined;
   
 
+  const compose = (kept: boolean, seed: Seed, slot: Slot): Frame => {
+    const a = assemblePrompt(
+      {
+        ...s,
+        light: seed.light,
+        femaleDress: seed.dress,
+        femaleHair: slot.hair.id,
+        femaleColour: seed.colour,
+        maleColour: seed.maleColour,
+        ethnicity: slot.region ?? s.ethnicity,
+        femaleAge: slot.age ?? s.femaleAge,
+        bodyNote: `beautiful, ${slot.face}, ${slot.body}, ${slot.tone ?? "wheatish"} skin`,
+        vantage: seed.vantage,
+      },
+      seed.pose,
+      seed.action,
+      [],
+      spot,
+      seed.cam,
+    );
+    return {
+      key: keyRef.current++,
+      label: `${seed.vantage} · ${human(seed.pose)} · ${human(seed.action ?? "")} · ${slot.dress.label}`,
+      prompt: a.prompt,
+      negative: a.negative,
+      kept,
+      light: seed.light,
+      seed,
+    };
+  };
+
+  const randSlot = (): Slot => {
+    const age = opt.age ? +opt.age : pick([17, 18, 19, 20, 21, 22, 24, 26, 28, 30], s.femaleAge);
+    const hairs = femaleHairStyles(age);
+    const dresses = femaleDresses(age);
+    return {
+      dress: pick(dresses, dresses[0]!),
+      hair: opt.hair && hairs.some((h) => h.id === opt.hair) ? hairs.find((h) => h.id === opt.hair)! : pick(hairs, hairs[0]!),
+      face: pick(FACES, FACES[0]!),
+      body: pick(BODY, BODY[0]!),
+      colour: pick([...COLOURS], "ivory white"),
+      maleColour: pick([...MCOLOURS], "navy blue"),
+      region: (opt.region || pick(["kerala", "tamil"], "tamil")) as Ethnicity,
+      age,
+      tone: opt.tone || pick([...TONES], "wheatish"),
+    };
+  };
+
   const makeFrame = (kept: boolean, slot?: Slot): Frame => {
     const v = pinned ?? pick(vantagePool(s.pov, spot.tier, spot.vantages), VANTAGES[0]!);
     const c = action ? (action as ContactAction) : pick(ACTIONS, undefined as never);
@@ -165,11 +229,6 @@ export function Lens() {
     const l = (lightPin || pick(lights.length ? lights : spot.lights, s.light)) as Light;
     const dresses = femaleDresses(s.femaleAge);
     const d = dresses.find((x) => x.id === dressPin) ?? slot?.dress ?? dresses[0]!;
-    const hairs = femaleHairStyles(s.femaleAge);
-    const h = hairs.find((x) => x.id === hairPin) ?? slot?.hair ?? hairs[0]!;
-    const face = slot?.face ?? FACES[0]!;
-    const body = slot?.body ?? BODY[0]!;
-    // Colour is drawn like everything else, so no prompt ships colourless.
     const fc =
       s.femaleColour === "plain"
         ? ""
@@ -179,31 +238,22 @@ export function Lens() {
         ? ""
         : s.maleColour || slot?.maleColour || pick([...MCOLOURS], "navy blue");
 
-    const a = assemblePrompt(
-      {
-        ...s,
-        light: l,
-        femaleDress: d.id,
-        femaleHair: h.id,
-        femaleColour: fc,
-        maleColour: mc,
-        bodyNote: `beautiful, ${face}, ${body}`,
-        vantage: v.id,
-      },
-      p,
-      c,
-      [],
-      spot,
-      arranged?.camera,
-    );
-    return {
-      key: keyRef.current++,
-      label: `${v.label} · ${human(p)} · ${human(c)} · ${d.label}`,
-      prompt: a.prompt,
-      negative: a.negative,
-      kept,
+    const seed: Seed = {
+      vantage: v.id,
+      pose: p,
+      action: c,
       light: l,
+      dress: d.id,
+      colour: fc,
+      maleColour: mc,
+      cam: arranged?.camera,
     };
+    return compose(kept, seed, slot ?? randSlot());
+  };
+
+  const shufflePeople = () => {
+    setDeck((d) => d.map((f) => compose(f.kept, f.seed, randSlot())));
+    flash("people shuffled");
   };
 
   const previewKey = [
@@ -224,6 +274,9 @@ export function Lens() {
       body: BODY[0]!,
       colour: "ivory white",
       maleColour: "navy blue",
+      region: s.ethnicity,
+      age: s.femaleAge,
+      tone: TONES[2],
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewKey]);
@@ -252,20 +305,7 @@ export function Lens() {
   };
 
   const reroll = (key: number) =>
-    setDeck((d) =>
-      d.map((f) =>
-        f.key === key
-          ? makeFrame(f.kept, {
-              dress: pick(femaleDresses(s.femaleAge), undefined as never),
-              hair: pick(femaleHairStyles(s.femaleAge), undefined as never),
-              face: pick(FACES, ""),
-              body: pick(BODY, ""),
-              colour: pick([...COLOURS], "ivory white"),
-              maleColour: pick([...MCOLOURS], "navy blue"),
-            })
-          : f,
-      ),
-    );
+    setDeck((d) => d.map((f) => (f.key === key ? makeFrame(f.kept) : f)));
 
   const copy = async (text: string) => {
     try {
@@ -845,64 +885,96 @@ export function Lens() {
               </p>
             </div>
 
-            {/* filmstrip */}
+            {/* shuffle people */}
             {deck.length ? (
-              <div className="flex flex-col gap-2">
+              <details className="rounded-xl border border-[#1b222a] bg-[#0c1014] p-2.5">
+                <summary className="cursor-pointer text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">
+                  shuffle people
+                </summary>
+
+                <p className="mb-1 mt-2 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">region</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {["", "kerala", "tamil"].map((r) => (
+                    <button key={r || "any"} type="button" onClick={() => setOpt((o) => ({ ...o, region: r }))} className={chip(opt.region === r)}>
+                      {r || "random"}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">age</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {["", "17", "18", "19", "20", "21", "22", "24", "26", "28"].map((a) => (
+                    <button key={a || "any"} type="button" onClick={() => setOpt((o) => ({ ...o, age: a }))} className={chip(opt.age === a)}>
+                      {a || "random"}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">skin tone</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" onClick={() => setOpt((o) => ({ ...o, tone: "" }))} className={chip(opt.tone === "")}>
+                    random
+                  </button>
+                  {TONES.map((t) => (
+                    <button key={t} type="button" onClick={() => setOpt((o) => ({ ...o, tone: t }))} className={chip(opt.tone === t)}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">hairstyle</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" onClick={() => setOpt((o) => ({ ...o, hair: "" }))} className={chip(opt.hair === "")}>
+                    random
+                  </button>
+                  {femaleHairStyles(opt.age ? +opt.age : s.femaleAge).map((h) => (
+                    <button key={h.id} type="button" onClick={() => setOpt((o) => ({ ...o, hair: h.id }))} className={chip(opt.hair === h.id)}>
+                      {h.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={shufflePeople}
+                  className="mt-3 w-full rounded-lg bg-[#7ff0d8] py-2 text-[12px] font-medium text-[#0a0c0f]"
+                >
+                  shuffle people
+                </button>
+              </details>
+            ) : null}
+
+            {/* copy grid */}
+            {deck.length ? (
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
                 {deck.map((f, i) => (
                   <div
                     key={f.key}
-                    className={`flex overflow-hidden rounded-lg border transition-colors ${
-                      f.kept
-                        ? "border-[#7ff0d8]/50 bg-[#0f1a17]"
-                        : "border-[#1b222a] bg-[#0e1216]"
+                    className={`rounded-lg border p-1.5 ${
+                      f.kept ? "border-[#7ff0d8]/60 bg-[#0f1a17]" : "border-[#1b222a] bg-[#0e1216]"
                     }`}
                   >
-                    <div className="sprocket w-3 shrink-0 bg-[#12171d]" />
-                    <div className="min-w-0 flex-1 p-2.5">
-                      <div className="flex items-center justify-between text-[9.5px] text-[#5f6b78]">
-                        <span className="truncate">
-                          {String(i + 1).padStart(2, "0")} · {f.label}
-                        </span>
-                        <span className="flex shrink-0 gap-2.5 pl-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeck((d) =>
-                                d.map((x) => (x.key === f.key ? { ...x, kept: !x.kept } : x)),
-                              )
-                            }
-                            className={f.kept ? "text-[#7ff0d8]" : "hover:text-[#c3cdd8]"}
-                          >
-                            {f.kept ? "kept" : "keep"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => reroll(f.key)}
-                            className="hover:text-[#c3cdd8]"
-                          >
-                            ↻
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeck((d) => d.filter((x) => x.key !== f.key))}
-                            className="hover:text-[#c3cdd8]"
-                          >
-                            ×
-                          </button>
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-[#c3cdd8]">
-                        {f.prompt}
-                      </p>
-                      <div className="mt-1.5 flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => copy(f.prompt)}
-                          className="rounded border border-[#2a323c] px-2 py-0.5 text-[10px] text-[#a9b5c2] transition-colors hover:border-[#7ff0d8] hover:text-[#7ff0d8]"
-                        >
-                          copy
-                        </button>
-                      </div>
+                    <button
+                      type="button"
+                      onClick={() => copy(f.prompt)}
+                      className="w-full rounded-md border border-[#2a323c] py-2 text-[11px] text-[#c3cdd8] transition-colors hover:border-[#7ff0d8] hover:text-[#7ff0d8]"
+                    >
+                      copy {String(i + 1).padStart(2, "0")}
+                    </button>
+                    <div className="mt-1 flex items-center justify-between px-0.5 text-[9px] text-[#5f6b78]">
+                      <button
+                        type="button"
+                        onClick={() => setDeck((d) => d.map((x) => (x.key === f.key ? { ...x, kept: !x.kept } : x)))}
+                        className={f.kept ? "text-[#7ff0d8]" : "hover:text-[#c3cdd8]"}
+                      >
+                        {f.kept ? "kept" : "keep"}
+                      </button>
+                      <button type="button" onClick={() => reroll(f.key)} className="hover:text-[#c3cdd8]">
+                        ↻
+                      </button>
+                      <button type="button" onClick={() => setDeck((d) => d.filter((x) => x.key !== f.key))} className="hover:text-[#c3cdd8]">
+                        ×
+                      </button>
                     </div>
                   </div>
                 ))}

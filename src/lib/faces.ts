@@ -33,3 +33,11 @@ export const BODY: string[] = [
   "a light frame with a narrow waist and round hips",
   "slim and straight, hips slightly wider than the waist",
 ];
+
+export const TONES: string[] = [
+  "very fair",
+  "fair",
+  "wheatish",
+  "dusky",
+  "deep brown",
+];
