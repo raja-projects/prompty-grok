@@ -17,6 +17,7 @@ export type Light =
 export type Covering = "pallu-hip" | "saree-waist" | "bedsheet" | "none";
 export type Garment = "saree" | "half-saree" | "churidar" | "kurta-skirt";
 export type Ratio = "1:1" | "4:5" | "9:16";
+export type Pov = "voyeur" | "real";
 export type Mode = "A" | "B";
 
 export interface Settings {
@@ -43,6 +44,8 @@ export interface Settings {
   expressions: boolean;
   femaleColour: string;
   maleColour: string;
+  pov: Pov;
+  vantage: string;
 }
 
 export type LockKey = "noDim" | "ethnicity" | "light";
@@ -72,6 +75,8 @@ export const DEFAULTS: Settings = {
   expressions: true,
   femaleColour: "",
   maleColour: "",
+  pov: "voyeur",
+  vantage: "",
 };
 
 export const LOCKS: LockKey[] = ["ethnicity", "noDim"];

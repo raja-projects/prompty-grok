@@ -25,6 +25,7 @@ import { MODIFIER, type ModifierKey } from "./modifiers";
 import { findDress, findHair, femaleDresses, frontPhrase } from "./wardrobe";
 import { TOUCH } from "./touches";
 import { applyCast, castFor } from "./pronoun";
+import { resolveVantage } from "./vantages";
 
 const TITLE: Record<Settings["room"], string> = {
   bedroom: "Editorial bedroom photograph",
@@ -226,7 +227,12 @@ export function assemblePrompt(
   const geometry = s.expressions ? raw : stripExpressions(raw);
   const sheet = coverNeedsSheet(s.covering, s.femaleAge);
 
-  const head = `${TITLE[s.room]} of ${subject(s)}. ${cap(dress(s, contact))}.`;
+  const v = resolveVantage(
+    { povMode: s.pov, vantageId: s.vantage, placeId: s.room },
+    5,
+    false
+  );
+  const head = `${cap(v.prompt)}. ${TITLE[s.room]} of ${subject(s)}. ${cap(dress(s, contact))}.`;
   const cam = cap(cameraClause(s, tag, contact));
 
   if (s.mode === "B") {

@@ -36,6 +36,7 @@ import {
   type Covering,
   type Room,
   type Ratio,
+  type Pov,
 } from "@/lib/settings";
 
 type ChipKey =
@@ -45,7 +46,8 @@ type ChipKey =
   | "contact"
   | "touch"
   | "wardrobe"
-  | "camera";
+  | "camera"
+  | "pov";
 
 const FREE: ChipKey[] = ["contact", "touch", "camera"];
 
@@ -57,6 +59,7 @@ const CHIP_LABEL: Record<ChipKey, string> = {
   touch: "Touch",
   wardrobe: "Wardrobe",
   camera: "Camera",
+  pov: "View",
 };
 
 const ROOMS: Room[] = ["bedroom", "kitchen", "bathroom", "balcony"];
@@ -86,6 +89,7 @@ export function Studio() {
     touch: false,
     wardrobe: true,
     camera: false,
+    pov: false,
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -131,6 +135,8 @@ export function Studio() {
         );
       case "camera":
         return s.camera === "manual" ? s.cameraOverride || "manual" : "auto";
+      case "pov":
+        return s.pov === "voyeur" ? "Hidden (voyeur)" : "Direct (real)";
     }
   };
 
@@ -157,6 +163,11 @@ export function Studio() {
           id: d.id,
           label: d.label,
         }));
+      case "pov":
+        return [
+          { id: "voyeur", label: "Hidden / voyeur" },
+          { id: "real", label: "Direct / real" },
+        ];
       case "camera":
         return [
           { id: "auto", label: "Auto (from pose)" },
@@ -173,6 +184,7 @@ export function Studio() {
     else if (k === "contact") setContact(id as ContactAction);
     else if (k === "touch") patch((p) => ({ ...p, touch: id }));
     else if (k === "wardrobe") patch((p) => ({ ...p, femaleDress: id }));
+    else if (k === "pov") patch((p) => ({ ...p, pov: id as Pov, vantage: "" }));
     else if (k === "camera") {
       if (id === "auto") patch((p) => ({ ...p, camera: "auto", cameraOverride: "" }));
       else {
