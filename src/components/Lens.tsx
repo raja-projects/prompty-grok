@@ -38,6 +38,7 @@ function loadRollSpots(): Record<string, string> {
     return {};
   }
 }
+
 const POSES = (Object.keys(POSE_CAMERA) as PoseTag[]).filter(
   (p) => !CONTACT_TAGS.includes(p),
 );
@@ -51,6 +52,13 @@ const pick = <T,>(a: T[], f: T): T =>
 
 const human = (t: string) =>
   t.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+const chip = (on: boolean) =>
+  `shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+    on
+      ? "border-[#7ff0d8] text-[#7ff0d8]"
+      : "border-[#232b35] text-[#8d9aa8] hover:border-[#3a4552]"
+  }`;
 
 interface Frame {
   key: number;
@@ -141,6 +149,34 @@ export function Lens() {
     }
   };
 
+  const togglePov = () =>
+    patch((p) => ({ ...p, pov: p.pov === "voyeur" ? "real" : "voyeur", vantage: "" }));
+
+  const cycleVantage = (dir: number) => {
+    const ids = ["", ...VANTAGES.filter((v) => v.modes.includes(s.pov)).map((v) => v.id)];
+    const at = Math.max(0, ids.indexOf(s.vantage));
+    const next = ids[(at + dir + ids.length) % ids.length]!;
+    patch((p) => ({ ...p, vantage: next }));
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        shutter();
+      } else if (e.key === "v") {
+        togglePov();
+      } else if (e.key === "ArrowRight") {
+        cycleVantage(1);
+      } else if (e.key === "ArrowLeft") {
+        cycleVantage(-1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const saveRoll = () => {
     const name = window.prompt("Name this roll");
     if (!name?.trim()) return;
@@ -162,6 +198,15 @@ export function Lens() {
     flash(`loaded ${name}`);
   };
 
+  const dropRoll = (name: string) => {
+    deletePreset(name);
+    const spots = { ...loadRollSpots() };
+    delete spots[name];
+    localStorage.setItem(ROLL_SPOT_KEY, JSON.stringify(spots));
+    setRollSpots(spots);
+    setRolls(loadPresets());
+  };
+
   const visible = SPOTS.filter(
     (x) =>
       !query.trim() ||
@@ -169,265 +214,475 @@ export function Lens() {
       x.group.toLowerCase().includes(query.toLowerCase()),
   );
 
-  return (
-    <div className="min-h-screen bg-[#0a0c0f] pb-28 text-[#e7ecf2]">
-      <div className="mx-auto flex w-full max-w-[540px] flex-col gap-3 px-4 pt-5">
+  const spotList = (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search a spot"
+        className="w-full rounded-lg border border-[#232b35] bg-[#0e1216] px-3 py-2 text-[13px] outline-none placeholder:text-[#4e5a67] focus:border-[#3a4552]"
+      />
+      <div className="no-bar mt-2 flex-1 overflow-y-auto pr-0.5">
+        {SPOT_GROUPS.map((g) => {
+          const list = visible.filter((x) => x.group === g);
+          if (!list.length) return null;
+          return (
+            <div key={g} className="mb-3">
+              <p className="mb-1 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">
+                {g}
+              </p>
+              <div className="flex flex-col gap-1">
+                {list.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    onClick={() => {
+                      setSpotId(x.id);
+                      setSpotOpen(false);
+                      setQuery("");
+                    }}
+                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[12px] transition-colors ${
+                      x.id === spotId
+                        ? "border-[#7ff0d8] bg-[#0f1a17] text-[#e7ecf2]"
+                        : "border-[#1b222a] text-[#a9b5c2] hover:border-[#3a4552]"
+                    }`}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{x.label}</span>
+                    <span className="flex shrink-0 gap-[2px]">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <span
+                          key={n}
+                          className={`h-2 w-[2px] ${
+                            n <= x.tier ? "bg-[#7ff0d8]/70" : "bg-[#2a323c]"
+                          }`}
+                        />
+                      ))}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
-        <header className="flex items-center justify-between">
+  const dialBody = (
+    <>
+      <div className="grid grid-cols-2 gap-3 text-[11px]">
+        <label className="flex flex-col gap-1 text-[#8d9aa8]">
+          Her age <span className="text-[#7ff0d8]">{s.femaleAge}</span>
+          <input
+            type="range"
+            min={10}
+            max={30}
+            value={s.femaleAge}
+            onChange={(e) => patch((p) => ({ ...p, femaleAge: clampAge(+e.target.value) }))}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-[#8d9aa8]">
+          His age <span className="text-[#7ff0d8]">{s.maleAge}</span>
+          <input
+            type="range"
+            min={18}
+            max={70}
+            value={s.maleAge}
+            onChange={(e) => patch((p) => ({ ...p, maleAge: clampMaleAge(+e.target.value) }))}
+          />
+        </label>
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">cast</p>
+      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+        {MIXES.map((m) => (
+          <button key={m} type="button" onClick={() => patch((p) => ({ ...p, genderMix: m }))} className={chip(s.genderMix === m)}>
+            {MIX_LABEL[m]}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">skin</p>
+      <div className="flex gap-1.5">
+        {(Object.keys(ETH_LABEL) as Ethnicity[]).map((e) => (
+          <button key={e} type="button" onClick={() => patch((p) => ({ ...p, ethnicity: e }))} className={chip(s.ethnicity === e)}>
+            {ETH_LABEL[e]}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">action</p>
+      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+        <button type="button" onClick={() => setAction("")} className={chip(action === "")}>
+          shuffle
+        </button>
+        {ACTIONS.map((a) => (
+          <button key={a} type="button" onClick={() => setAction(a)} className={chip(action === a)}>
+            {CONTACT[a].label}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">light</p>
+      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+        <button type="button" onClick={() => setLightPin("")} className={chip(lightPin === "")}>
+          spot default
+        </button>
+        {LIGHTS.map((l) => (
+          <button key={l} type="button" onClick={() => setLightPin(l)} className={chip(lightPin === l)}>
+            {human(l)}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">dress</p>
+      <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
+        <button type="button" onClick={() => setDressPin("")} className={chip(dressPin === "")}>
+          shuffle
+        </button>
+        {femaleDresses(s.femaleAge).map((d) => (
+          <button key={d.id} type="button" onClick={() => setDressPin(d.id)} className={chip(dressPin === d.id)}>
+            {d.label}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">cover</p>
+      <div className="flex flex-wrap gap-1.5">
+        {(Object.keys(COVER_LABEL) as Covering[]).map((c) => (
+          <button key={c} type="button" onClick={() => patch((p) => ({ ...p, covering: c }))} className={chip(s.covering === c)}>
+            {COVER_LABEL[c]}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">frame</p>
+      <div className="flex flex-wrap gap-1.5">
+        {RATIOS.map((r) => (
+          <button key={r} type="button" onClick={() => patch((p) => ({ ...p, ratio: r }))} className={chip(s.ratio === r)}>
+            {r}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-col gap-1.5 border-t border-[#1b222a] pt-2.5 text-[11.5px] text-[#a9b5c2]">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={s.expressions}
+            onChange={(e) => patch((p) => ({ ...p, expressions: e.target.checked }))}
+          />
+          face reactions
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={s.gemini}
+            onChange={(e) => patch((p) => ({ ...p, gemini: e.target.checked }))}
+          />
+          Gemini-safe
+        </label>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setDial(false)}
+        className="mt-3 w-full rounded-lg bg-[#7ff0d8] py-2 text-[12px] font-medium text-[#0a0c0f] md:hidden"
+      >
+        done
+      </button>
+    </>
+  );
+
+  const shutterBar = (
+    <div className="flex items-center justify-center gap-6">
+      <button
+        type="button"
+        onClick={togglePov}
+        className="w-[74px] text-left text-[10px] leading-tight text-[#7d8a98] md:w-[88px]"
+      >
+        <span className="block text-[13px] text-[#e7ecf2]">
+          {s.pov === "voyeur" ? "Hidden" : "Direct"}
+        </span>
+        {s.pov === "voyeur" ? "tap for direct" : "tap for hidden"}
+      </button>
+
+      <button
+        type="button"
+        onClick={shutter}
+        aria-label="Shoot nine frames"
+        className="flex h-[68px] w-[68px] items-center justify-center rounded-full border-[3px] border-[#7ff0d8] bg-[#7ff0d8]/10 transition-colors hover:bg-[#7ff0d8]/20 active:bg-[#7ff0d8]/30 md:h-[76px] md:w-[76px]"
+      >
+        <span className="h-[46px] w-[46px] rounded-full bg-[#7ff0d8] md:h-[52px] md:w-[52px]" />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => copy(deck.filter((f) => f.kept).map((f) => f.prompt).join("\n\n"))}
+        className="w-[74px] text-right text-[10px] leading-tight text-[#7d8a98] md:w-[88px]"
+      >
+        <span className="block text-[13px] text-[#e7ecf2]">
+          {deck.filter((f) => f.kept).length}
+        </span>
+        copy kept
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#0a0c0f] pb-32 text-[#e7ecf2] md:pb-8">
+      <div className="mx-auto flex w-full max-w-[540px] flex-col gap-3 px-4 pt-5 md:max-w-[1260px] md:px-6 md:pt-6">
+
+        <header className="flex items-center justify-between border-b border-[#1b222a] pb-3">
           <div className="flex items-baseline gap-2">
-            <span className="text-[15px] font-semibold tracking-[0.22em]">LENS</span>
-            <span className="text-[10px] text-[#5f6b78]">{spot.group}</span>
+            <span className="text-[15px] font-semibold tracking-[0.24em]">LENS</span>
+            <span className="text-[10px] text-[#5f6b78]">
+              {SPOTS.length} spots
+            </span>
           </div>
           <div className="flex gap-2 text-[10px]">
             <button
               type="button"
               onClick={saveRoll}
-              className="rounded-full border border-[#232b35] px-2.5 py-1 text-[#8d9aa8]"
+              className="rounded-full border border-[#232b35] px-2.5 py-1 text-[#8d9aa8] transition-colors hover:border-[#3a4552]"
             >
               save roll
             </button>
             <button
               type="button"
               onClick={() => setDial(true)}
-              className="rounded-full border border-[#232b35] px-2.5 py-1 text-[#8d9aa8]"
+              className="rounded-full border border-[#232b35] px-2.5 py-1 text-[#8d9aa8] md:hidden"
             >
               dial
             </button>
           </div>
         </header>
 
-        {Object.keys(rolls).length ? (
-          <div className="no-bar flex gap-1.5 overflow-x-auto text-[10px]">
-            {Object.keys(rolls).map((n) => (
-              <span
-                key={n}
-                className="flex shrink-0 items-center gap-1 rounded-full border border-[#232b35] px-2 py-1"
+        <div className="flex flex-col gap-3 md:grid md:grid-cols-[264px_minmax(0,1fr)_312px] md:items-start md:gap-5">
+
+          {/* left rail — desktop only */}
+          <aside className="hidden md:sticky md:top-6 md:flex md:max-h-[calc(100vh-3rem)] md:flex-col md:overflow-hidden md:rounded-xl md:border md:border-[#1b222a] md:bg-[#0c1014] md:p-2.5">
+            {spotList}
+          </aside>
+
+          {/* centre */}
+          <main className="flex min-w-0 flex-col gap-3">
+            {Object.keys(rolls).length ? (
+              <div className="no-bar flex gap-1.5 overflow-x-auto text-[10px]">
+                {Object.keys(rolls).map((n) => (
+                  <span
+                    key={n}
+                    className="flex shrink-0 items-center gap-1 rounded-full border border-[#232b35] px-2 py-1"
+                  >
+                    <button type="button" onClick={() => loadRoll(n)}>
+                      {n}
+                    </button>
+                    <button type="button" className="text-[#5f6b78]" onClick={() => dropRoll(n)}>
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {/* viewfinder */}
+            <div className="relative overflow-hidden rounded-2xl border border-[#232b35] bg-[#0e1216] p-4 md:p-5">
+              <span className="absolute left-2 top-2 h-4 w-4 border-l border-t border-[#7ff0d8]/40" />
+              <span className="absolute right-2 top-2 h-4 w-4 border-r border-t border-[#7ff0d8]/40" />
+              <span className="absolute bottom-2 left-2 h-4 w-4 border-b border-l border-[#7ff0d8]/40" />
+              <span className="absolute bottom-2 right-2 h-4 w-4 border-b border-r border-[#7ff0d8]/40" />
+
+              <button
+                type="button"
+                onClick={() => setSpotOpen(true)}
+                className="flex w-full items-center gap-2 text-left md:pointer-events-none"
               >
-                <button type="button" onClick={() => loadRoll(n)}>
-                  {n}
-                </button>
-                <button
-                  type="button"
-                  className="text-[#5f6b78]"
-                  onClick={() => {
-                    deletePreset(n);
-                    const spots = { ...loadRollSpots() };
-                    delete spots[n];
-                    localStorage.setItem(ROLL_SPOT_KEY, JSON.stringify(spots));
-                    setRollSpots(spots);
-                    setRolls(loadPresets());
-                  }}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-          </div>
-        ) : null}
+                <span className="text-[17px] font-medium leading-tight md:text-[21px]">
+                  {spot.label}
+                </span>
+                <span className="text-[10px] text-[#5f6b78] md:hidden">▾</span>
+                <span className="ml-auto hidden text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67] md:block">
+                  {spot.group}
+                </span>
+              </button>
 
-        {/* viewfinder */}
-        <div className="relative overflow-hidden rounded-2xl border border-[#232b35] bg-[#0e1216] p-4">
-          <span className="absolute left-2 top-2 h-4 w-4 border-l border-t border-[#7ff0d8]/40" />
-          <span className="absolute right-2 top-2 h-4 w-4 border-r border-t border-[#7ff0d8]/40" />
-          <span className="absolute bottom-2 left-2 h-4 w-4 border-b border-l border-[#7ff0d8]/40" />
-          <span className="absolute bottom-2 right-2 h-4 w-4 border-b border-r border-[#7ff0d8]/40" />
+              <div className="mt-2 flex items-center gap-2">
+                <span className="flex gap-[3px]">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <span
+                      key={n}
+                      className={`h-2.5 w-[3px] rounded-sm ${
+                        n <= spot.tier ? "bg-[#7ff0d8]" : "bg-[#2a323c]"
+                      }`}
+                    />
+                  ))}
+                </span>
+                <span className="text-[10px] uppercase tracking-wider text-[#5f6b78]">
+                  {TIER_LABEL[spot.tier]}
+                </span>
+                <span className="ml-auto text-[10px] text-[#5f6b78]">
+                  {s.pov === "voyeur" ? "hidden" : "direct"}
+                </span>
+              </div>
 
-          <button
-            type="button"
-            onClick={() => setSpotOpen(true)}
-            className="w-full text-left"
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-[17px] font-medium leading-tight">{spot.label}</span>
-              <span className="text-[10px] text-[#5f6b78]">▾</span>
+              <p className="mt-3 min-h-[54px] text-[12px] leading-relaxed text-[#a9b5c2] md:min-h-[76px] md:text-[14.5px]">
+                {previewV.prompt}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#1b222a] pt-2.5 text-[10px] text-[#7d8a98]">
+                <span className="rounded border border-[#232b35] px-1.5 py-0.5">
+                  {LIGHT_LABEL[previewLight].split(",")[0]}
+                </span>
+                <span className="rounded border border-[#232b35] px-1.5 py-0.5">
+                  {MIX_LABEL[s.genderMix]} {s.femaleAge}
+                </span>
+                <span className="rounded border border-[#232b35] px-1.5 py-0.5">
+                  {COVER_LABEL[s.covering]}
+                </span>
+              </div>
             </div>
-          </button>
 
-          <div className="mt-2 flex items-center gap-2">
-            <span className="flex gap-[3px]">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <span
-                  key={n}
-                  className={`h-2.5 w-[3px] rounded-sm ${
-                    n <= spot.tier ? "bg-[#7ff0d8]" : "bg-[#2a323c]"
-                  }`}
-                />
-              ))}
-            </span>
-            <span className="text-[10px] uppercase tracking-wider text-[#5f6b78]">
-              {TIER_LABEL[spot.tier]}
-            </span>
-            <span className="ml-auto text-[10px] text-[#5f6b78]">
-              {s.pov === "voyeur" ? "hidden" : "direct"}
-            </span>
-          </div>
-
-          <p className="mt-3 text-[12px] leading-relaxed text-[#a9b5c2]">
-            {previewV.prompt}
-          </p>
-
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#1b222a] pt-2.5 text-[10px] text-[#7d8a98]">
-            <span className="rounded border border-[#232b35] px-1.5 py-0.5">
-              {LIGHT_LABEL[previewLight].split(",")[0]}
-            </span>
-            <span className="rounded border border-[#232b35] px-1.5 py-0.5">
-              {MIX_LABEL[s.genderMix]} {s.femaleAge}
-            </span>
-            <span className="rounded border border-[#232b35] px-1.5 py-0.5">
-              {COVER_LABEL[s.covering]}
-            </span>
-          </div>
-        </div>
-
-        {/* vantage strip */}
-        <div className="no-bar -mx-4 flex gap-1.5 overflow-x-auto px-4">
-          <button
-            type="button"
-            onClick={() => patch((p) => ({ ...p, vantage: "" }))}
-            className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] ${
-              s.vantage === ""
-                ? "border-[#7ff0d8] text-[#7ff0d8]"
-                : "border-[#232b35] text-[#8d9aa8]"
-            }`}
-          >
-            auto
-          </button>
-          {VANTAGES.filter((v) => v.modes.includes(s.pov)).map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => patch((p) => ({ ...p, vantage: v.id }))}
-              className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                s.vantage === v.id
-                  ? "border-[#7ff0d8] text-[#7ff0d8]"
-                  : "border-[#232b35] text-[#8d9aa8]"
-              }`}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
-
-        {/* shutter */}
-        <div className="flex items-center justify-center gap-6 py-1">
-          <button
-            type="button"
-            onClick={() => patch((p) => ({ ...p, pov: p.pov === "voyeur" ? "real" : "voyeur", vantage: "" }))}
-            className="w-[74px] text-left text-[10px] leading-tight text-[#7d8a98]"
-          >
-            <span className="block text-[13px] text-[#e7ecf2]">
-              {s.pov === "voyeur" ? "Hidden" : "Direct"}
-            </span>
-            tap to switch
-          </button>
-
-          <button
-            type="button"
-            onClick={shutter}
-            aria-label="Shoot nine frames"
-            className="flex h-[68px] w-[68px] items-center justify-center rounded-full border-[3px] border-[#7ff0d8] bg-[#7ff0d8]/10 active:bg-[#7ff0d8]/25"
-          >
-            <span className="h-[46px] w-[46px] rounded-full bg-[#7ff0d8]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => copy(deck.filter((f) => f.kept).map((f) => f.prompt).join("\n\n"))}
-            className="w-[74px] text-right text-[10px] leading-tight text-[#7d8a98]"
-          >
-            <span className="block text-[13px] text-[#e7ecf2]">
-              {deck.filter((f) => f.kept).length}
-            </span>
-            copy kept
-          </button>
-        </div>
-
-        {/* filmstrip */}
-        {deck.length ? (
-          <div className="flex flex-col gap-2">
-            {deck.map((f, i) => (
-              <div
-                key={f.key}
-                className={`flex overflow-hidden rounded-lg border ${
-                  f.kept ? "border-[#7ff0d8]/50 bg-[#0f1a17]" : "border-[#1b222a] bg-[#0e1216]"
+            {/* vantage strip */}
+            <div className="no-bar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
+              <button
+                type="button"
+                onClick={() => patch((p) => ({ ...p, vantage: "" }))}
+                className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] transition-colors ${
+                  s.vantage === ""
+                    ? "border-[#7ff0d8] text-[#7ff0d8]"
+                    : "border-[#232b35] text-[#8d9aa8] hover:border-[#3a4552]"
                 }`}
               >
-                <div className="sprocket w-3 shrink-0 bg-[#12171d]" />
-                <div className="min-w-0 flex-1 p-2.5">
-                  <div className="flex items-center justify-between text-[9.5px] text-[#5f6b78]">
-                    <span className="truncate">
-                      {String(i + 1).padStart(2, "0")} · {f.label}
-                    </span>
-                    <span className="flex shrink-0 gap-2.5 pl-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDeck((d) =>
-                            d.map((x) => (x.key === f.key ? { ...x, kept: !x.kept } : x)),
-                          )
-                        }
-                        className={f.kept ? "text-[#7ff0d8]" : ""}
-                      >
-                        {f.kept ? "kept" : "keep"}
-                      </button>
-                      <button type="button" onClick={() => reroll(f.key)}>
-                        ↻
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeck((d) => d.filter((x) => x.key !== f.key))}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#c3cdd8]">
-                    {f.prompt}
-                  </p>
-                  <div className="mt-1.5 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => copy(f.prompt)}
-                      className="rounded border border-[#2a323c] px-2 py-0.5 text-[10px] text-[#a9b5c2]"
-                    >
-                      copy
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="py-6 text-center text-[11px] text-[#4e5a67]">
-            press the shutter
-          </p>
-        )}
+                auto
+              </button>
+              {VANTAGES.filter((v) => v.modes.includes(s.pov)).map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => patch((p) => ({ ...p, vantage: v.id }))}
+                  className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] transition-colors ${
+                    s.vantage === v.id
+                      ? "border-[#7ff0d8] text-[#7ff0d8]"
+                      : "border-[#232b35] text-[#8d9aa8] hover:border-[#3a4552]"
+                  }`}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
 
-        {!s.gemini && deck.length ? (
-          <details className="text-[10px] text-[#5f6b78]">
-            <summary className="cursor-pointer">negative</summary>
-            <p className="mt-1 select-all text-[11px] text-[#8d9aa8]">{deck[0]?.negative}</p>
-          </details>
-        ) : null}
+            {/* shutter — desktop in flow */}
+            <div className="hidden py-1 md:block">
+              {shutterBar}
+              <p className="mt-2 text-center text-[9.5px] text-[#3f4a56]">
+                space shoots · ← → vantage · v flips
+              </p>
+            </div>
+
+            {/* filmstrip */}
+            {deck.length ? (
+              <div className="flex flex-col gap-2">
+                {deck.map((f, i) => (
+                  <div
+                    key={f.key}
+                    className={`flex overflow-hidden rounded-lg border transition-colors ${
+                      f.kept
+                        ? "border-[#7ff0d8]/50 bg-[#0f1a17]"
+                        : "border-[#1b222a] bg-[#0e1216]"
+                    }`}
+                  >
+                    <div className="sprocket w-3 shrink-0 bg-[#12171d]" />
+                    <div className="min-w-0 flex-1 p-2.5">
+                      <div className="flex items-center justify-between text-[9.5px] text-[#5f6b78]">
+                        <span className="truncate">
+                          {String(i + 1).padStart(2, "0")} · {f.label}
+                        </span>
+                        <span className="flex shrink-0 gap-2.5 pl-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeck((d) =>
+                                d.map((x) => (x.key === f.key ? { ...x, kept: !x.kept } : x)),
+                              )
+                            }
+                            className={f.kept ? "text-[#7ff0d8]" : "hover:text-[#c3cdd8]"}
+                          >
+                            {f.kept ? "kept" : "keep"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => reroll(f.key)}
+                            className="hover:text-[#c3cdd8]"
+                          >
+                            ↻
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeck((d) => d.filter((x) => x.key !== f.key))}
+                            className="hover:text-[#c3cdd8]"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#c3cdd8]">
+                        {f.prompt}
+                      </p>
+                      <div className="mt-1.5 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => copy(f.prompt)}
+                          className="rounded border border-[#2a323c] px-2 py-0.5 text-[10px] text-[#a9b5c2] transition-colors hover:border-[#7ff0d8] hover:text-[#7ff0d8]"
+                        >
+                          copy
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="py-6 text-center text-[11px] text-[#4e5a67]">
+                press the shutter
+              </p>
+            )}
+
+            {!s.gemini && deck.length ? (
+              <details className="text-[10px] text-[#5f6b78]">
+                <summary className="cursor-pointer">negative</summary>
+                <p className="mt-1 select-all text-[11px] text-[#8d9aa8]">
+                  {deck[0]?.negative}
+                </p>
+              </details>
+            ) : null}
+          </main>
+
+          {/* right rail — desktop only */}
+          <aside className="hidden md:sticky md:top-6 md:block md:max-h-[calc(100vh-3rem)] md:overflow-y-auto md:rounded-xl md:border md:border-[#1b222a] md:bg-[#0c1014] md:p-3">
+            <p className="mb-2 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">
+              controls
+            </p>
+            {dialBody}
+          </aside>
+        </div>
+      </div>
+
+      {/* mobile shutter bar */}
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-[#1b222a] bg-[#0a0c0f]/95 px-4 py-3 backdrop-blur md:hidden">
+        {shutterBar}
       </div>
 
       {toast ? (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-[#7ff0d8] px-3 py-1.5 text-[11px] font-medium text-[#0a0c0f]">
+        <div className="fixed bottom-28 left-1/2 z-30 -translate-x-1/2 rounded-full bg-[#7ff0d8] px-3 py-1.5 text-[11px] font-medium text-[#0a0c0f] md:bottom-6">
           {toast}
         </div>
       ) : null}
 
-      {/* spot picker */}
+      {/* mobile spot sheet */}
       {spotOpen ? (
-        <div className="fixed inset-0 z-20 flex flex-col bg-[#0a0c0f]">
-          <div className="flex items-center gap-2 border-b border-[#1b222a] px-4 py-3">
-            <input
-              autoFocus
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a spot"
-              className="flex-1 rounded-lg border border-[#232b35] bg-[#0e1216] px-3 py-2 text-[13px] outline-none placeholder:text-[#4e5a67]"
-            />
+        <div className="fixed inset-0 z-20 flex flex-col bg-[#0a0c0f] px-4 pb-4 pt-3 md:hidden">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#4e5a67]">spots</p>
             <button
               type="button"
               onClick={() => {
@@ -439,249 +694,22 @@ export function Lens() {
               done
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-4 py-3">
-            {SPOT_GROUPS.map((g) => {
-              const list = visible.filter((x) => x.group === g);
-              if (!list.length) return null;
-              return (
-                <div key={g} className="mb-4">
-                  <p className="mb-1.5 text-[10px] uppercase tracking-[0.16em] text-[#4e5a67]">
-                    {g}
-                  </p>
-                  <div className="flex flex-col gap-1">
-                    {list.map((x) => (
-                      <button
-                        key={x.id}
-                        type="button"
-                        onClick={() => {
-                          setSpotId(x.id);
-                          setSpotOpen(false);
-                          setQuery("");
-                        }}
-                        className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-[12.5px] ${
-                          x.id === spotId
-                            ? "border-[#7ff0d8] bg-[#0f1a17]"
-                            : "border-[#1b222a]"
-                        }`}
-                      >
-                        <span className="flex-1">{x.label}</span>
-                        <span className="flex gap-[2px]">
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <span
-                              key={n}
-                              className={`h-2 w-[2px] ${
-                                n <= x.tier ? "bg-[#7ff0d8]/70" : "bg-[#2a323c]"
-                              }`}
-                            />
-                          ))}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          {spotList}
         </div>
       ) : null}
 
-      {/* dial sheet */}
+      {/* mobile dial sheet */}
       {dial ? (
-        <div className="fixed inset-0 z-20 flex flex-col justify-end bg-black/60" onClick={() => setDial(false)}>
+        <div
+          className="fixed inset-0 z-20 flex flex-col justify-end bg-black/60 md:hidden"
+          onClick={() => setDial(false)}
+        >
           <div
             className="max-h-[86vh] overflow-y-auto rounded-t-2xl border-t border-[#232b35] bg-[#0e1216] px-4 pb-8 pt-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#2a323c]" />
-
-            <div className="grid grid-cols-2 gap-3 text-[11px]">
-              <label className="flex flex-col gap-1">
-                Her age <span className="text-[#7ff0d8]">{s.femaleAge}</span>
-                <input
-                  type="range"
-                  min={10}
-                  max={30}
-                  value={s.femaleAge}
-                  onChange={(e) => patch((p) => ({ ...p, femaleAge: clampAge(+e.target.value) }))}
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                His age <span className="text-[#7ff0d8]">{s.maleAge}</span>
-                <input
-                  type="range"
-                  min={18}
-                  max={70}
-                  value={s.maleAge}
-                  onChange={(e) => patch((p) => ({ ...p, maleAge: clampMaleAge(+e.target.value) }))}
-                />
-              </label>
-            </div>
-
-            <p className="mb-1 mt-4 text-[10px] uppercase tracking-wider text-[#4e5a67]">cast</p>
-            <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
-              {MIXES.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => patch((p) => ({ ...p, genderMix: m }))}
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
-                    s.genderMix === m ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                  }`}
-                >
-                  {MIX_LABEL[m]}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 mt-4 text-[10px] uppercase tracking-wider text-[#4e5a67]">skin</p>
-            <div className="flex gap-1.5">
-              {(Object.keys(ETH_LABEL) as Ethnicity[]).map((e) => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => patch((p) => ({ ...p, ethnicity: e }))}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] ${
-                    s.ethnicity === e ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                  }`}
-                >
-                  {ETH_LABEL[e]}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 mt-4 text-[10px] uppercase tracking-wider text-[#4e5a67]">action</p>
-            <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setAction("")}
-                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
-                  action === "" ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                }`}
-              >
-                shuffle
-              </button>
-              {ACTIONS.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  onClick={() => setAction(a)}
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
-                    action === a ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                  }`}
-                >
-                  {CONTACT[a].label}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 mt-4 text-[10px] uppercase tracking-wider text-[#4e5a67]">light</p>
-            <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setLightPin("")}
-                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
-                  lightPin === "" ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                }`}
-              >
-                spot default
-              </button>
-              {LIGHTS.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setLightPin(l)}
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
-                    lightPin === l ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                  }`}
-                >
-                  {human(l)}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 mt-4 text-[10px] uppercase tracking-wider text-[#4e5a67]">dress</p>
-            <div className="no-bar flex gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setDressPin("")}
-                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
-                  dressPin === "" ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                }`}
-              >
-                shuffle
-              </button>
-              {femaleDresses(s.femaleAge).map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => setDressPin(d.id)}
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
-                    dressPin === d.id ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                  }`}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 mt-4 text-[10px] uppercase tracking-wider text-[#4e5a67]">cover</p>
-            <div className="flex flex-wrap gap-1.5">
-              {(Object.keys(COVER_LABEL) as Covering[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => patch((p) => ({ ...p, covering: c }))}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] ${
-                    s.covering === c ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                  }`}
-                >
-                  {COVER_LABEL[c]}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 mt-4 text-[10px] uppercase tracking-wider text-[#4e5a67]">frame</p>
-            <div className="flex flex-wrap gap-1.5">
-              {RATIOS.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => patch((p) => ({ ...p, ratio: r }))}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] ${
-                    s.ratio === r ? "border-[#7ff0d8] text-[#7ff0d8]" : "border-[#232b35] text-[#8d9aa8]"
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-4 flex flex-col gap-2 border-t border-[#1b222a] pt-3 text-[11.5px]">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={s.expressions}
-                  onChange={(e) => patch((p) => ({ ...p, expressions: e.target.checked }))}
-                />
-                face reactions
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={s.gemini}
-                  onChange={(e) => patch((p) => ({ ...p, gemini: e.target.checked }))}
-                />
-                Gemini-safe
-              </label>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setDial(false)}
-              className="mt-4 w-full rounded-lg bg-[#7ff0d8] py-2 text-[12px] font-medium text-[#0a0c0f]"
-            >
-              done
-            </button>
+            {dialBody}
           </div>
         </div>
       ) : null}
