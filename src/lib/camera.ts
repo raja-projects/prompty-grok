@@ -264,7 +264,7 @@ export const POSE_CAMERA: Record<
   "pussy-rub-behind": {
     cameraAngle: "back",
     framing: "3/4-body",
-    note: "her back arched, the saree pulled tight across her seat; he stands directly behind her and reaches down between her thighs, rubbing slow circles at her front, his wrist buried between her legs; her knees soften, camera low and dead behind",
+    note: "her back arched, the cloth pulled tight across her seat; he stands directly behind her and reaches down between her thighs, rubbing slow circles at her front, his wrist buried between her legs; her knees soften, camera low and dead behind",
   },
   "breast-suck": {
     cameraAngle: "3/4",
@@ -284,7 +284,7 @@ export const POSE_CAMERA: Record<
   "asshole-lick": {
     cameraAngle: "back-low",
     framing: "full-body",
-    note: "she is on all fours, knees wide apart, hips lifted high and back dipped deep, the saree pulled up and tight across her seat, the fabric clinging; he kneels directly behind her with his knees outside her calves, his chest close to her hips, his head low between them, face pressed into the centre line, both hands spreading her seat apart",
+    note: "she is on all fours, knees wide apart, hips lifted high and back dipped deep, the cloth pulled up and tight across her seat, the fabric clinging; he kneels directly behind her with his knees outside her calves, his chest close to her hips, his head low between them, face pressed into the centre line, both hands spreading her seat apart",
   },
   "dick-hold": {
     cameraAngle: "3/4",

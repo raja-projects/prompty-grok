@@ -103,17 +103,19 @@ function otherWomanDress(s: Settings, rear: boolean): string {
   const list = femaleDresses(s.femaleAge);
   const other = list.find((d) => d.id !== s.femaleDress) ?? list[0];
   const state = rear && other.rear ? other.rear : other.state;
-  return tint(state, s.femaleColour).replace(/^the /, "a ");
+  const label = other ? `${other.label.toLowerCase()}, ` : "";
+  return `${label}${tint(state, s.femaleColour)}`;
 }
 
 function dress(s: Settings, contact?: ContactAction): string {
   const d = findDress(s.femaleAge, s.femaleDress, true);
   const rear = !!contact && REAR_ACTIONS.includes(contact);
   const state = d ? (rear && d.rear ? d.rear : d.state) : "";
+  const label = d ? `${d.label.toLowerCase()}, ` : "";
   const cover =
     s.covering === "bedsheet" || s.covering === "none"
       ? coverPhrase(s.covering, s.femaleAge)
-      : tint(state, s.femaleColour);
+      : `${label}${tint(state, s.femaleColour)}`;
 
   if (s.genderMix === "solo-f") return cover;
   if (s.genderMix === "ff") {
@@ -122,11 +124,16 @@ function dress(s: Settings, contact?: ContactAction): string {
 
   const m = findDress(s.maleAge, s.maleDress, false);
   const many = s.genderMix === "mmf" || s.genderMix === "mmmf" || s.genderMix === "crowd";
+  const manLabel = m ? `${m.label.toLowerCase()}, ` : "";
   const manState = m ? tint(m.state, s.maleColour) : "his shirt open";
   // dick-hold only: the hem must clear the fly, or the crotch is unreadable and refusals climb.
   const lifted =
     contact === "dick-hold" ? ", the shirt lifted clear of his waistband" : "";
-  return `${cover}; ${many ? `each man in ${manState.replace(/\bthe /g, "")}` : manState.replace(/^the /, "his ")}${lifted}`;
+  return `${cover}; ${
+    many
+      ? `each man in ${manLabel}${manState.replace(/\bthe /g, "")}`
+      : `${manLabel}${manState.replace(/^the /, "his ")}`
+  }${lifted}`;
 }
 
 function cameraClause(
@@ -177,6 +184,19 @@ const LENS: Record<string, string> = {
   "full-body": "35mm f/4",
   wide: "24mm f/5.6",
 };
+
+const RED = /\b(flushed|blushing|blush|aroused|reddish|red)\b/gi;
+
+/** No red-face words. Strips them and tidies the punctuation they leave. */
+function stripRed(t: string): string {
+  return t
+    .replace(RED, "")
+    .replace(/\s+,/g, ",")
+    .replace(/,\s*,/g, ",")
+    .replace(/\.\s*\./g, ".")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
 
 export interface Assembled {
   prompt: string;
@@ -265,7 +285,7 @@ export function assemblePrompt(
         ? "move her hands to the other woman's hips"
         : "move his hands to her hips";
     return {
-      prompt: `${head} Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`,
+      prompt: stripRed(`${head} Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`),
       negative: NEGATIVE,
       pose: tag,
       sheet,
@@ -275,7 +295,7 @@ export function assemblePrompt(
   const sheetClause = sheet ? ` ${SHEET_RULE}.` : "";
 
   return {
-    prompt: `${head} ${geometry}.${sheetClause} ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`,
+    prompt: stripRed(`${head} ${geometry}.${sheetClause} ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`),
     negative: NEGATIVE,
     pose: tag,
     sheet,

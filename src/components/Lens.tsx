@@ -5,6 +5,7 @@ import { assemblePrompt } from "@/lib/assemble";
 import { CONTACT, CONTACT_TAGS, type ContactAction } from "@/lib/contacts";
 import { CAMERA_ANGLES, FRAMINGS, POSE_CAMERA, type PoseTag } from "@/lib/camera";
 import { TOUCH } from "@/lib/touches";
+import { BODY, FACES } from "@/lib/faces";
 import { femaleDresses, femaleHairStyles, maleDresses, maleHairStyles } from "@/lib/wardrobe";
 import { VANTAGES, vantagePool } from "@/lib/vantages";
 import { SPOTS, SPOT_GROUPS, TIER_LABEL, spotById } from "@/lib/spots";
@@ -117,24 +118,33 @@ export function Lens() {
     pinned ?? vantagePool(s.pov, spot.tier, spot.vantages)[0] ?? VANTAGES[0]!;
   const previewLight = (lightPin || spot.lights[0] || s.light) as Light;
 
-  const makeFrame = (kept: boolean): Frame => {
+  const makeFrame = (kept: boolean, i: number): Frame => {
     const v = pinned ?? pick(vantagePool(s.pov, spot.tier, spot.vantages), VANTAGES[0]!);
-    
     const c = action ? (action as ContactAction) : pick(ACTIONS, undefined as never);
     const p = c
       ? pick(CONTACT[c].poses, "standing-front" as PoseTag)
       : pick(POSES, "standing-front" as PoseTag);
     const l = (lightPin || pick(spot.lights, s.light)) as Light;
+
+    // Rotation, not chance: every frame in a batch gets a different garment,
+    // hairstyle, face and build. Pins override the rotation.
     const dresses = femaleDresses(s.femaleAge);
-    const dressId = dresses.some((x) => x.id === dressPin)
-      ? dressPin
-      : pick(dresses.map((x) => x.id), s.femaleDress);
+    const d = dresses.find((x) => x.id === dressPin) ?? dresses[i % dresses.length]!;
     const hairs = femaleHairStyles(s.femaleAge);
-    const hairId = hairs.some((x) => x.id === s.femaleHair)
-      ? s.femaleHair
-      : pick(hairs.map((x) => x.id), s.femaleHair);
+    const h = hairs.find((x) => x.id === s.femaleHair) ?? hairs[i % hairs.length]!;
+    const n = keyRef.current;
+    const face = FACES[(i * 7 + n) % FACES.length]!;
+    const body = BODY[(i * 3 + n) % BODY.length]!;
+
     const a = assemblePrompt(
-      { ...s, light: l, femaleDress: dressId, femaleHair: hairId, vantage: v.id },
+      {
+        ...s,
+        light: l,
+        femaleDress: d.id,
+        femaleHair: h.id,
+        bodyNote: `beautiful, ${face}, ${body}`,
+        vantage: v.id,
+      },
       p,
       c,
       [],
@@ -142,7 +152,7 @@ export function Lens() {
     );
     return {
       key: keyRef.current++,
-      label: `${v.label} · ${human(p)} · ${human(c)}`,
+      label: `${v.label} · ${human(p)} · ${human(c)} · ${d.label}`,
       prompt: a.prompt,
       negative: a.negative,
       kept,
@@ -150,14 +160,14 @@ export function Lens() {
   };
 
   const shutter = () => {
-    const fresh = Array.from({ length: 9 }, () => makeFrame(false));
+    const fresh = Array.from({ length: 10 }, (_, i) => makeFrame(false, i));
     setDeck((d) => [...d.filter((x) => x.kept), ...fresh]);
-    flash("9 frames");
+    flash("10 frames");
     if (navigator.vibrate) navigator.vibrate(12);
   };
 
   const reroll = (key: number) =>
-    setDeck((d) => d.map((f) => (f.key === key ? makeFrame(f.kept) : f)));
+    setDeck((d) => d.map((f, i) => (f.key === key ? makeFrame(f.kept, i) : f)));
 
   const copy = async (text: string) => {
     try {
@@ -391,6 +401,9 @@ export function Lens() {
 
         <p className="mb-1 mt-2 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">her hair</p>
         <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => patch((p) => ({ ...p, femaleHair: "" }))} className={chip(s.femaleHair === "")}>
+            shuffle
+          </button>
           {femaleHairStyles(s.femaleAge).map((h) => (
             <button key={h.id} type="button" onClick={() => patch((p) => ({ ...p, femaleHair: h.id }))} className={chip(s.femaleHair === h.id)}>
               {h.label}
@@ -539,7 +552,7 @@ export function Lens() {
       <button
         type="button"
         onClick={shutter}
-        aria-label="Shoot nine frames"
+        aria-label="Shoot ten frames"
         className="flex h-[68px] w-[68px] items-center justify-center rounded-full border-[3px] border-[#7ff0d8] bg-[#7ff0d8]/10 transition-colors hover:bg-[#7ff0d8]/20 active:bg-[#7ff0d8]/30 md:h-[76px] md:w-[76px]"
       >
         <span className="h-[46px] w-[46px] rounded-full bg-[#7ff0d8] md:h-[52px] md:w-[52px]" />

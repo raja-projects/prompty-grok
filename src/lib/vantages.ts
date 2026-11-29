@@ -14,6 +14,19 @@ export interface Vantage {
 
 /** Voyeur vantages: something blurred or dark between lens and subject. */
 const VOYEUR: Vantage[] = [
+  { id: "binocular", label: "Through binoculars", prompt: "Shot through binocular barrels, a black circular mask at the frame edges, the subject small and centred", modes: ["voyeur"], tiers: [1, 2, 3] },
+  { id: "phone-zoom", label: "Phone at full zoom", prompt: "Shot on a phone at full digital zoom, softened detail, visible noise, edges smeared", modes: ["voyeur"], tiers: [1, 2, 3] },
+  { id: "superzoom", label: "Superzoom at 1000mm", prompt: "Shot with a superzoom bridge camera at full reach, compressed perspective, atmospheric shimmer and haze", modes: ["voyeur"], tiers: [1, 2, 3] },
+  { id: "dense-bush", label: "From inside a bush", prompt: "Shot from inside a dense bush, leaves close to the lens and blurred wide across the frame", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "grille", label: "Through a window grille", prompt: "Shot through a window grille, dark vertical bars crossing the frame", modes: ["voyeur"], tiers: [3, 4, 5] },
+  { id: "compound-wall", label: "Over a compound wall", prompt: "Shot over a compound wall, the rough wall top blurred across the lower frame", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "terrace-above", label: "Down from a terrace", prompt: "Shot down from a terrace one floor above, the floor and the tops of heads in view", modes: ["voyeur"], tiers: [3, 4] },
+  { id: "parked-glass", label: "From a parked vehicle", prompt: "Shot from inside a parked vehicle through the glass, dust and a faint reflection on the pane", modes: ["voyeur"], tiers: [3, 4] },
+  { id: "mosquito-net", label: "Through a mosquito net", prompt: "Shot through a mosquito net, a soft grey mesh lying over the whole frame", modes: ["voyeur"], tiers: [4, 5] },
+  { id: "bamboo-blind", label: "Through a bamboo blind", prompt: "Shot through a bamboo chick blind, thin split-cane lines across the foreground", modes: ["voyeur"], tiers: [3, 4, 5] },
+  { id: "crowd-heads", label: "Over passing heads", prompt: "Shot from the footpath over the heads and shoulders of passers-by, those figures dark and out of focus", modes: ["voyeur"], tiers: [1, 2] },
+  { id: "across-street", label: "From a doorway opposite", prompt: "Shot from a doorway across the street, blurred traffic crossing between lens and subject", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "ventilator", label: "Through a ventilator", prompt: "Shot through a high wall ventilator, a narrow slot of a frame, the rest of the wall black", modes: ["voyeur"], tiers: [4, 5] },
   { id: "curtain-gap", label: "Through a curtain gap", prompt: "Shot through a half-open curtain from just outside the room, the blurred curtain edge filling the left third of the frame", modes: ["voyeur"], tiers: [3, 4, 5] },
   { id: "seat-backs", label: "Over the seat backs", prompt: "Shot from two rows back over the silhouetted heads and seat backs of the row in front, those heads dark and out of focus", modes: ["voyeur"], tiers: [1, 2] },
   { id: "foliage", label: "Through foliage", prompt: "Shot through dense foreground foliage, out-of-focus leaves and a few thin branches crossing the frame edges", modes: ["voyeur"], tiers: [2, 3] },
