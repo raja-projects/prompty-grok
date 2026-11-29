@@ -43,6 +43,11 @@ const REAL: Vantage[] = [
 
 export const VANTAGES: Vantage[] = [...VOYEUR, ...REAL];
 
+/** Every vantage legal for a mode — what the Vantage chip lists. */
+export function vantagesFor(mode: PovMode): Vantage[] {
+  return VANTAGES.filter((v) => v.modes.includes(mode));
+}
+
 export function resolveVantage(
   state: { povMode: PovMode; vantageId?: string; placeId?: string; actionId?: string },
   tier: number,

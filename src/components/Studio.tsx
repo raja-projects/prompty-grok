@@ -21,6 +21,7 @@ import {
   type TouchKey,
 } from "@/lib/touches";
 import { femaleDresses } from "@/lib/wardrobe";
+import { VANTAGES, vantagesFor } from "@/lib/vantages";
 import {
   DEFAULTS,
   clampAge,
@@ -47,9 +48,10 @@ type ChipKey =
   | "touch"
   | "wardrobe"
   | "camera"
-  | "pov";
+  | "pov"
+  | "vantage";
 
-const FREE: ChipKey[] = ["contact", "touch", "camera", "pov"];
+const FREE: ChipKey[] = ["contact", "touch", "camera", "pov", "vantage"];
 
 const CHIP_LABEL: Record<ChipKey, string> = {
   cast: "Cast",
@@ -60,6 +62,7 @@ const CHIP_LABEL: Record<ChipKey, string> = {
   wardrobe: "Wardrobe",
   camera: "Camera",
   pov: "View",
+  vantage: "Vantage",
 };
 
 const ROOMS: Room[] = ["bedroom", "kitchen", "bathroom", "balcony"];
@@ -90,6 +93,7 @@ export function Studio() {
     wardrobe: true,
     camera: false,
     pov: false,
+    vantage: false,
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -137,6 +141,8 @@ export function Studio() {
         return s.camera === "manual" ? s.cameraOverride || "manual" : "auto";
       case "pov":
         return s.pov === "voyeur" ? "Hidden (voyeur)" : "Direct (real)";
+      case "vantage":
+        return VANTAGES.find((v) => v.id === s.vantage)?.label ?? "auto";
     }
   };
 
@@ -173,6 +179,11 @@ export function Studio() {
           { id: "voyeur", label: "Hidden / voyeur" },
           { id: "real", label: "Direct / real" },
         ];
+      case "vantage":
+        return [
+          { id: "auto", label: "Auto" },
+          ...vantagesFor(s.pov).map((v) => ({ id: v.id, label: v.label })),
+        ];
     }
   };
 
@@ -185,6 +196,8 @@ export function Studio() {
     else if (k === "touch") patch((p) => ({ ...p, touch: id }));
     else if (k === "wardrobe") patch((p) => ({ ...p, femaleDress: id }));
     else if (k === "pov") patch((p) => ({ ...p, pov: id as Pov, vantage: "" }));
+    else if (k === "vantage")
+      patch((p) => ({ ...p, vantage: id === "auto" ? "" : id }));
     else if (k === "camera") {
       if (id === "auto") patch((p) => ({ ...p, camera: "auto", cameraOverride: "" }));
       else {
