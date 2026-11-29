@@ -230,7 +230,7 @@ export function assemblePrompt(
   const v = resolveVantage(
     { povMode: s.pov, vantageId: s.vantage, placeId: s.room },
     5,
-    false
+    false,
   );
   const head = `${cap(v.prompt)}. ${TITLE[s.room]} of ${subject(s)}. ${cap(dress(s, contact))}.`;
   const cam = cap(cameraClause(s, tag, contact));

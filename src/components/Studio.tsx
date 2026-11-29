@@ -49,7 +49,7 @@ type ChipKey =
   | "camera"
   | "pov";
 
-const FREE: ChipKey[] = ["contact", "touch", "camera"];
+const FREE: ChipKey[] = ["contact", "touch", "camera", "pov"];
 
 const CHIP_LABEL: Record<ChipKey, string> = {
   cast: "Cast",
@@ -163,15 +163,15 @@ export function Studio() {
           id: d.id,
           label: d.label,
         }));
-      case "pov":
-        return [
-          { id: "voyeur", label: "Hidden / voyeur" },
-          { id: "real", label: "Direct / real" },
-        ];
       case "camera":
         return [
           { id: "auto", label: "Auto (from pose)" },
           ...CAMERA_ANGLES.map((a) => ({ id: `a:${a.id}`, label: a.label })),
+        ];
+      case "pov":
+        return [
+          { id: "voyeur", label: "Hidden / voyeur" },
+          { id: "real", label: "Direct / real" },
         ];
     }
   };

@@ -55,7 +55,6 @@ export const DEFAULTS: Settings = {
   ethnicity: "tamil",
   femaleAge: 19,
   maleAge: 25,
-  
   bodyNote: "",
   room: "bedroom",
   surface: "bed",
