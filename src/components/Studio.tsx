@@ -21,7 +21,7 @@ import {
   type TouchKey,
 } from "@/lib/touches";
 import { femaleDresses } from "@/lib/wardrobe";
-import { VANTAGES, vantagesFor } from "@/lib/vantages";
+import { VANTAGES } from "@/lib/vantages";
 import {
   DEFAULTS,
   clampAge,
@@ -182,7 +182,10 @@ export function Studio() {
       case "vantage":
         return [
           { id: "auto", label: "Auto" },
-          ...vantagesFor(s.pov).map((v) => ({ id: v.id, label: v.label })),
+          ...VANTAGES.filter((v) => v.modes.includes(s.pov)).map((v) => ({
+            id: v.id,
+            label: v.label,
+          })),
         ];
     }
   };
