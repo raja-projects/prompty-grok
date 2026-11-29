@@ -44,7 +44,7 @@ const REAL: Vantage[] = [
 export const VANTAGES: Vantage[] = [...VOYEUR, ...REAL];
 
 export function resolveVantage(
-  state: { povMode: PovMode; vantageId?: string },
+  state: { povMode: PovMode; vantageId?: string; placeId?: string; actionId?: string },
   tier: number,
   forceVoyeur: boolean
 ): Vantage {
@@ -57,5 +57,8 @@ export function resolveVantage(
     (v) => v.modes.includes(mode) && v.tiers.includes(tier as VantageTier)
   );
   const pool = inTier.length ? inTier : VANTAGES.filter((v) => v.modes.includes(mode));
-  return pool[Math.floor(Math.random() * pool.length)]!;
+  const seed = `${mode}|${tier}|${state.placeId ?? ""}|${state.actionId ?? ""}`;
+  let h = 0;
+  for (let i = 0; i < seed.length; i += 1) h = (h * 31 + seed.charCodeAt(i)) % 100000;
+  return pool[h % pool.length]!;
 }

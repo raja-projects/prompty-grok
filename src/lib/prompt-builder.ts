@@ -231,7 +231,7 @@ export function buildPrompts(state: SceneFormState): BuiltPrompts {
   const vantage = resolveVantage(
     state,
     Math.max(placeTier, needTier) as PlaceTier,
-    guarded
+    guarded && state.povMode === "voyeur"
   );
 
   const regions = regionCues(state.regionIds);
