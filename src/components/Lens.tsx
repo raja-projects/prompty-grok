@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { assemblePrompt } from "@/lib/assemble";
 import { CONTACT, CONTACT_TAGS, type ContactAction } from "@/lib/contacts";
-import { POSE_CAMERA, type PoseTag } from "@/lib/camera";
-import { femaleDresses } from "@/lib/wardrobe";
+import { CAMERA_ANGLES, FRAMINGS, POSE_CAMERA, type PoseTag } from "@/lib/camera";
+import { TOUCH } from "@/lib/touches";
+import { femaleDresses, femaleHairStyles, maleDresses, maleHairStyles } from "@/lib/wardrobe";
 import { VANTAGES, vantagePool } from "@/lib/vantages";
 import { SPOTS, SPOT_GROUPS, TIER_LABEL, spotById } from "@/lib/spots";
 import {
@@ -20,7 +21,9 @@ import {
   ETH_LABEL,
   COVER_LABEL,
   LIGHT_LABEL,
+  COLOURS,
   type Settings,
+  type Mode,
   type GenderMix,
   type Ethnicity,
   type Covering,
@@ -116,11 +119,27 @@ export function Lens() {
 
   const makeFrame = (kept: boolean): Frame => {
     const v = pinned ?? pick(vantagePool(s.pov, spot.tier, spot.vantages), VANTAGES[0]!);
-    const p = pick(POSES, "standing-front" as PoseTag);
+    
     const c = action ? (action as ContactAction) : pick(ACTIONS, undefined as never);
+    const p = c
+      ? pick(CONTACT[c].poses, "standing-front" as PoseTag)
+      : pick(POSES, "standing-front" as PoseTag);
     const l = (lightPin || pick(spot.lights, s.light)) as Light;
-    const d = dressPin || pick(femaleDresses(s.femaleAge).map((x) => x.id), s.femaleDress);
-    const a = assemblePrompt({ ...s, light: l, femaleDress: d, vantage: v.id }, p, c, [], spot);
+    const dresses = femaleDresses(s.femaleAge);
+    const dressId = dresses.some((x) => x.id === dressPin)
+      ? dressPin
+      : pick(dresses.map((x) => x.id), s.femaleDress);
+    const hairs = femaleHairStyles(s.femaleAge);
+    const hairId = hairs.some((x) => x.id === s.femaleHair)
+      ? s.femaleHair
+      : pick(hairs.map((x) => x.id), s.femaleHair);
+    const a = assemblePrompt(
+      { ...s, light: l, femaleDress: dressId, femaleHair: hairId, vantage: v.id },
+      p,
+      c,
+      [],
+      spot,
+    );
     return {
       key: keyRef.current++,
       label: `${v.label} · ${human(p)} · ${human(c)}`,
@@ -364,6 +383,116 @@ export function Lens() {
           </button>
         ))}
       </div>
+
+      <details className="mt-3 rounded-lg border border-[#1b222a] p-2.5">
+        <summary className="cursor-pointer text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">
+          more detail
+        </summary>
+
+        <p className="mb-1 mt-2 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">her hair</p>
+        <div className="flex flex-wrap gap-1.5">
+          {femaleHairStyles(s.femaleAge).map((h) => (
+            <button key={h.id} type="button" onClick={() => patch((p) => ({ ...p, femaleHair: h.id }))} className={chip(s.femaleHair === h.id)}>
+              {h.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">his hair</p>
+        <div className="flex flex-wrap gap-1.5">
+          {maleHairStyles(s.maleAge).map((h) => (
+            <button key={h.id} type="button" onClick={() => patch((p) => ({ ...p, maleHair: h.id }))} className={chip(s.maleHair === h.id)}>
+              {h.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">his dress</p>
+        <div className="flex flex-wrap gap-1.5">
+          {maleDresses(s.maleAge).map((d) => (
+            <button key={d.id} type="button" onClick={() => patch((p) => ({ ...p, maleDress: d.id }))} className={chip(s.maleDress === d.id)}>
+              {d.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">her colour</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => patch((p) => ({ ...p, femaleColour: "" }))} className={chip(s.femaleColour === "")}>
+            none
+          </button>
+          {COLOURS.map((c) => (
+            <button key={c} type="button" onClick={() => patch((p) => ({ ...p, femaleColour: c }))} className={chip(s.femaleColour === c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">his colour</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => patch((p) => ({ ...p, maleColour: "" }))} className={chip(s.maleColour === "")}>
+            none
+          </button>
+          {COLOURS.map((c) => (
+            <button key={c} type="button" onClick={() => patch((p) => ({ ...p, maleColour: c }))} className={chip(s.maleColour === c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">touch</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => patch((p) => ({ ...p, touch: "" }))} className={chip(s.touch === "")}>
+            none
+          </button>
+          {Object.keys(TOUCH).map((t) => (
+            <button key={t} type="button" onClick={() => patch((p) => ({ ...p, touch: t }))} className={chip(s.touch === t)}>
+              {TOUCH[t]!.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">camera</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => patch((p) => ({ ...p, camera: "auto", cameraOverride: "" }))} className={chip(s.camera === "auto")}>
+            auto
+          </button>
+          {CAMERA_ANGLES.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() =>
+                patch((p) => ({
+                  ...p,
+                  camera: "manual",
+                  cameraOverride: `${a.prompt}, ${FRAMINGS.find((f) => f.id === "half-body")!.prompt}`,
+                }))
+              }
+              className={chip(s.cameraOverride.startsWith(a.prompt))}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">length</p>
+        <div className="flex flex-wrap gap-1.5">
+          {(["normal", "short"] as const).map((l) => (
+            <button key={l} type="button" onClick={() => patch((p) => ({ ...p, length: l }))} className={chip(s.length === l)}>
+              {l}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">mode</p>
+        <div className="flex flex-wrap gap-1.5">
+          {([["A", "fresh"], ["B", "from reference"]] as const).map(([m, label]) => (
+            <button key={m} type="button" onClick={() => patch((p) => ({ ...p, mode: m as Mode }))} className={chip(s.mode === m)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </details>
 
       <div className="mt-3 flex flex-col gap-1.5 border-t border-[#1b222a] pt-2.5 text-[11.5px] text-[#a9b5c2]">
         <label className="flex items-center gap-2">
