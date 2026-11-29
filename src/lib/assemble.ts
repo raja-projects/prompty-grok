@@ -1,5 +1,6 @@
 import {
   type Settings,
+  type Light,
   ETH_LABEL,
   LIGHT_LABEL,
   NEGATIVE,
@@ -201,13 +202,25 @@ const LENS: Record<string, string> = {
 const RED = /\b(flushed|blushing|blush|aroused|reddish|red)\b/gi;
 
 /** No red-face words. Strips them and tidies the punctuation they leave. */
-function stripRed(t: string): string {
+const DIM_LIGHTS = ["phone-glow", "screen-glow", "moonlight", "led-strip", "lantern"];
+
+/** What she is braced on, per place family. Fills the `surface` token. */
+function brace(id: string): string {
+  if (/kitchen|tea-shop|tailor|toddy/.test(id)) return "the counter";
+  if (/godown|under-construction|paddy|beach|waterfall|floor/.test(id)) return "the floor";
+  if (/corridor|temple|prakaram|wall/.test(id)) return "the wall";
+  if (/bedroom|lodge|hotel|hostel|serviced|jacuzzi|spa|theatre|cinema|bus|train|auto|car|cyber|library|mall|photo/.test(id)) return "the seat";
+  return "the surface";
+}
+
+function stripRed(t: string, surface: string): string {
   return t
     .replace(RED, "")
     .replace(/\s+,/g, ",")
     .replace(/,\s*,/g, ",")
     .replace(/\.\s*\./g, ".")
     .replace(/(^|\s)-(?=\w)/g, "$1")
+    .replace(/\bthe surface\b/g, surface)
     .replace(/\s{2,}/g, " ")
     .trim();
 }
@@ -217,6 +230,7 @@ export interface Assembled {
   negative: string;
   pose: PoseTag;
   sheet: boolean;
+  light: Light;
 }
 
 export interface PlaceArg {
@@ -297,6 +311,7 @@ export function assemblePrompt(
     : `${TITLE[s.room]} of ${subject(s)}`;
   const anchor = place?.anchor ? ` ${cap(place.anchor)}.` : "";
   const head = `${cap(v.prompt)}. ${setting}.${anchor} ${cap(dress(s, contact))}.`;
+  const surface = brace(place?.id ?? s.room);
   const cam = cap(cameraClause(s, tag, contact));
 
   if (s.mode === "B") {
@@ -305,19 +320,21 @@ export function assemblePrompt(
         ? "move her hands to the other woman's hips"
         : "move his hands to her hips";
     return {
-      prompt: stripRed(`${head} Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`),
+      prompt: stripRed(`${head} Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`, surface),
       negative: NEGATIVE,
       pose: tag,
       sheet,
+      light: s.light,
     };
   }
 
   const sheetClause = sheet ? ` ${SHEET_RULE}.` : "";
 
   return {
-    prompt: stripRed(`${head} ${geometry}.${sheetClause} ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`),
+    prompt: stripRed(`${head} ${geometry}.${sheetClause} ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`, surface),
     negative: NEGATIVE,
     pose: tag,
     sheet,
+    light: s.light,
   };
 }

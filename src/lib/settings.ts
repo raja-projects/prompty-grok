@@ -60,7 +60,7 @@ export const DEFAULTS: Settings = {
   room: "bedroom",
   surface: "bed",
   light: "tungsten",
-  noDim: true,
+  noDim: false,
   femaleDress: "cotton-saree",
   maleDress: "shirt-jeans",
   femaleHair: "loose",
@@ -180,6 +180,8 @@ export const LIGHT_LABEL: Record<Light, string> = {
   moonlight: "weak moonlight, cool and very low",
   lantern: "warm hurricane lantern, small pool of light, darkness beyond",
 };
+
+export const DIM_LIGHTS: string[] = ["phone-glow", "screen-glow", "moonlight", "led-strip", "lantern"];
 
 export const COVER_LABEL: Record<Covering, string> = {
   full: "full dress",

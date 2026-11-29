@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { assemblePrompt } from "@/lib/assemble";
 import { CONTACT, CONTACT_TAGS, type ContactAction } from "@/lib/contacts";
 import { CAMERA_ANGLES, FRAMINGS, POSE_CAMERA, type PoseTag } from "@/lib/camera";
@@ -22,6 +22,7 @@ import {
   ETH_LABEL,
   COVER_LABEL,
   LIGHT_LABEL,
+  DIM_LIGHTS,
   COLOURS,
   type Settings,
   type Mode,
@@ -86,6 +87,7 @@ interface Frame {
   prompt: string;
   negative: string;
   kept: boolean;
+  light: Light;
 }
 
 export function Lens() {
@@ -97,6 +99,7 @@ export function Lens() {
   const [action, setAction] = useState<string>("");
   const [lightPin, setLightPin] = useState<string>("");
   const [dressPin, setDressPin] = useState<string>("");
+  const [hairPin, setHairPin] = useState<string>("");
   const [deck, setDeck] = useState<Frame[]>([]);
   const [rolls, setRolls] = useState<Record<string, Settings>>({});
   const [rollSpots, setRollSpots] = useState<Record<string, string>>({});
@@ -130,9 +133,7 @@ export function Lens() {
   const pinned = s.vantage
     ? VANTAGES.find((v) => v.id === s.vantage && v.modes.includes(s.pov))
     : undefined;
-  const previewV =
-    pinned ?? vantagePool(s.pov, spot.tier, spot.vantages)[0] ?? VANTAGES[0]!;
-  const previewLight = (lightPin || spot.lights[0] || s.light) as Light;
+  
 
   const makeFrame = (kept: boolean, slot?: Slot): Frame => {
     const v = pinned ?? pick(vantagePool(s.pov, spot.tier, spot.vantages), VANTAGES[0]!);
@@ -149,11 +150,14 @@ export function Lens() {
         ? pick(CONTACT[c].poses, "standing-front" as PoseTag)
         : pick(allowed ?? POSES, "standing-front" as PoseTag);
 
-    const l = (lightPin || pick(spot.lights, s.light)) as Light;
+    const lights = s.noDim
+      ? spot.lights.filter((x) => !DIM_LIGHTS.includes(x))
+      : spot.lights;
+    const l = (lightPin || pick(lights.length ? lights : spot.lights, s.light)) as Light;
     const dresses = femaleDresses(s.femaleAge);
     const d = dresses.find((x) => x.id === dressPin) ?? slot?.dress ?? dresses[0]!;
     const hairs = femaleHairStyles(s.femaleAge);
-    const h = hairs.find((x) => x.id === s.femaleHair) ?? slot?.hair ?? hairs[0]!;
+    const h = hairs.find((x) => x.id === hairPin) ?? slot?.hair ?? hairs[0]!;
     const face = slot?.face ?? FACES[0]!;
     const body = slot?.body ?? BODY[0]!;
 
@@ -177,8 +181,29 @@ export function Lens() {
       prompt: a.prompt,
       negative: a.negative,
       kept,
+      light: l,
     };
   };
+
+  const previewKey = [
+    spotId, s.pov, s.vantage, action, dressPin, hairPin, lightPin,
+    s.covering, s.genderMix, s.femaleAge, s.maleAge, s.maleDress,
+    s.femaleColour, s.maleColour, s.touch, s.cameraOverride, s.ratio,
+    s.expressions, s.gemini, s.noDim, s.mode, s.length,
+  ].join("|");
+
+  // The viewfinder is a live sample frame, rebuilt whenever anything changes.
+  const preview = useMemo(() => {
+    const dresses = femaleDresses(s.femaleAge);
+    const hairs = femaleHairStyles(s.femaleAge);
+    return makeFrame(false, {
+      dress: dresses[0]!,
+      hair: hairs[0]!,
+      face: FACES[0]!,
+      body: BODY[0]!,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewKey]);
 
   const shutter = () => {
     // Shuffled bags, so ten frames never repeat a face, build, garment or hairstyle.
@@ -445,11 +470,11 @@ export function Lens() {
 
         <p className="mb-1 mt-2 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">her hair</p>
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" onClick={() => patch((p) => ({ ...p, femaleHair: "" }))} className={chip(s.femaleHair === "")}>
+          <button type="button" onClick={() => setHairPin("")} className={chip(hairPin === "")}>
             shuffle
           </button>
           {femaleHairStyles(s.femaleAge).map((h) => (
-            <button key={h.id} type="button" onClick={() => patch((p) => ({ ...p, femaleHair: h.id }))} className={chip(s.femaleHair === h.id)}>
+            <button key={h.id} type="button" onClick={() => setHairPin(h.id)} className={chip(hairPin === h.id)}>
               {h.label}
             </button>
           ))}
@@ -559,6 +584,14 @@ export function Lens() {
             onChange={(e) => patch((p) => ({ ...p, expressions: e.target.checked }))}
           />
           face reactions
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={s.noDim}
+            onChange={(e) => patch((p) => ({ ...p, noDim: e.target.checked }))}
+          />
+          no dim lights
         </label>
         <label className="flex items-center gap-2">
           <input
@@ -712,12 +745,12 @@ export function Lens() {
               </div>
 
               <p className="mt-3 min-h-[54px] text-[12px] leading-relaxed text-[#a9b5c2] md:min-h-[76px] md:text-[14.5px]">
-                {previewV.prompt}
+                {preview.prompt}
               </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#1b222a] pt-2.5 text-[10px] text-[#7d8a98]">
                 <span className="rounded border border-[#232b35] px-1.5 py-0.5">
-                  {LIGHT_LABEL[previewLight].split(",")[0]}
+                  {LIGHT_LABEL[preview.light].split(",")[0]}
                 </span>
                 <span className="rounded border border-[#232b35] px-1.5 py-0.5">
                   {MIX_LABEL[s.genderMix]} {s.femaleAge}
