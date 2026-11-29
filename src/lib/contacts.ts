@@ -305,11 +305,11 @@ export const CONTACT: Record<ContactAction, ContactDef> = {
     framing: "3/4-body",
     poses: ["all-fours", "bent-forward", "side-lying", "standing-back", "straddle-away"],
     clauses: {
-      "all-fours": "he leans in over her back and his hand reaches down between her thighs, rubbing slow circles low at the front of her body, his wrist buried between her legs",
-      "bent-forward": "he leans over her back and his hand comes down between her thighs, rubbing slow circles low at the front of her body",
-      "side-lying": "his hand comes over her hip and down between her thighs, rubbing slow circles low at the front of her body",
-      "standing-back": "his hand comes around her waist and down between her thighs, rubbing slow circles low at the front of her body",
-      "straddle-away": "his hand reaches around and down between her thighs, rubbing slow circles low at the front of her body",
+      "all-fours": "he leans over her back and his hand comes round and down, slow circles low at her front",
+      "bent-forward": "his hand comes down between her thighs from behind, slow circles low at her front",
+      "side-lying": "his hand comes over her hip and down, slow circles at her front",
+      "standing-back": "his arm comes round her waist and down between her thighs, slow circles at her front",
+      "straddle-away": "his hand reaches round and down, slow circles at her front",
     },
   },
 "anal-finger": {
@@ -473,7 +473,7 @@ export const CONTACT: Record<ContactAction, ContactDef> = {
     },
   },
   "from-behind": {
-    label: "From behind",
+    label: "Doggy",
     camera: "back-low",
     framing: "3/4-body",
     poses: ["all-fours", "bent-forward", "table-brace", "prone"],
