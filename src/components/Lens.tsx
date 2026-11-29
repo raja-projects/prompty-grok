@@ -24,6 +24,8 @@ import {
   COVER_LABEL,
   LIGHT_LABEL,
   DIM_LIGHTS,
+  CLASS_LABEL,
+  type Klass,
   COLOURS,
   MCOLOURS,
   type Settings,
@@ -260,7 +262,7 @@ export function Lens() {
     spotId, s.pov, s.vantage, action, dressPin, hairPin, lightPin,
     s.covering, s.genderMix, s.femaleAge, s.maleAge, s.maleDress,
     s.femaleColour, s.maleColour, s.touch, s.cameraOverride, s.ratio,
-    s.expressions, s.gemini, s.noDim, s.mode, s.length, sub,
+    s.expressions, s.gemini, s.noDim, s.mode, s.length, sub, s.klass,
   ].join("|");
 
   // The viewfinder is a live sample frame, rebuilt whenever anything changes.
@@ -522,6 +524,18 @@ export function Lens() {
         {femaleDresses(s.femaleAge).map((d) => (
           <button key={d.id} type="button" onClick={() => setDressPin(d.id)} className={chip(dressPin === d.id)}>
             {d.label}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">finish</p>
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" onClick={() => patch((p) => ({ ...p, klass: "" }))} className={chip(s.klass === "")}>
+          auto
+        </button>
+        {(Object.keys(CLASS_LABEL) as Klass[]).map((k) => (
+          <button key={k} type="button" onClick={() => patch((p) => ({ ...p, klass: k }))} className={chip(s.klass === k)}>
+            {CLASS_LABEL[k]}
           </button>
         ))}
       </div>

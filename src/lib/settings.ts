@@ -15,6 +15,26 @@ export type Light =
   | "moonlight"
   | "lantern";
 export type Covering = "full" | "sexy" | "changing" | "auto";
+export type Klass = "luxury" | "ultra-modern" | "modern" | "middle" | "low" | "disgusting";
+
+export const CLASS_LABEL: Record<Klass, string> = {
+  luxury: "luxury",
+  "ultra-modern": "ultra modern",
+  modern: "modern",
+  middle: "middle class",
+  low: "low class",
+  disgusting: "disgusting",
+};
+
+/** How the place is finished. Sits after the room, before the people. */
+export const CLASS_CLAUSE: Record<Klass, string> = {
+  luxury: "polished teak, brass fittings, marble skirting, deep varnished doors",
+  "ultra-modern": "glass, brushed steel and recessed strip lighting, everything flush and new",
+  modern: "large tiles, fresh paint, clean lines",
+  middle: "plain tile, ordinary fittings, a calendar and a steel almirah",
+  low: "bare plaster, patched paint, mismatched furniture, a bare bulb",
+  disgusting: "stained walls, peeling paint, cobwebs in the corners, clutter and grime, a plastic bucket on the floor",
+};
 export type Garment = "saree" | "half-saree" | "churidar" | "kurta-skirt";
 export type Ratio = "1:1" | "4:5" | "9:16";
 export type Pov = "voyeur" | "real";
@@ -35,6 +55,7 @@ export interface Settings {
   femaleHair: string;
   maleHair: string;
   covering: Covering;
+  klass: Klass | "";
   camera: "auto" | "manual";
   cameraOverride: string;
   ratio: Ratio;
@@ -67,6 +88,7 @@ export const DEFAULTS: Settings = {
   femaleHair: "loose",
   maleHair: "side-part",
   covering: "auto",
+  klass: "",
   camera: "auto",
   cameraOverride: "",
   ratio: "1:1",
