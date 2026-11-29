@@ -25,11 +25,19 @@ import {
   type Ethnicity,
   type Covering,
   type Ratio,
-  type Pov,
   type Light,
 } from "@/lib/settings";
 
 const SPOT_KEY = "pg_spot_v1";
+const ROLL_SPOT_KEY = "pg_roll_spots_v1";
+
+function loadRollSpots(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(ROLL_SPOT_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
 const POSES = (Object.keys(POSE_CAMERA) as PoseTag[]).filter(
   (p) => !CONTACT_TAGS.includes(p),
 );
@@ -63,12 +71,14 @@ export function Lens() {
   const [dressPin, setDressPin] = useState<string>("");
   const [deck, setDeck] = useState<Frame[]>([]);
   const [rolls, setRolls] = useState<Record<string, Settings>>({});
+  const [rollSpots, setRollSpots] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
   const keyRef = useRef(1);
 
   useEffect(() => {
     setS(loadSettings());
     setRolls(loadPresets());
+    setRollSpots(loadRollSpots());
     const stored = localStorage.getItem(SPOT_KEY);
     if (stored && SPOTS.some((x) => x.id === stored)) setSpotId(stored);
   }, []);
@@ -93,7 +103,7 @@ export function Lens() {
     ? VANTAGES.find((v) => v.id === s.vantage && v.modes.includes(s.pov))
     : undefined;
   const previewV =
-    pinned ?? pick(vantagePool(s.pov, spot.tier, spot.vantages), VANTAGES[0]!);
+    pinned ?? vantagePool(s.pov, spot.tier, spot.vantages)[0] ?? VANTAGES[0]!;
   const previewLight = (lightPin || spot.lights[0] || s.light) as Light;
 
   const makeFrame = (kept: boolean): Frame => {
@@ -134,7 +144,10 @@ export function Lens() {
   const saveRoll = () => {
     const name = window.prompt("Name this roll");
     if (!name?.trim()) return;
-    savePreset(name, { ...s, vantage: s.vantage });
+    savePreset(name, s);
+    const spots = { ...loadRollSpots(), [name.trim().toLowerCase()]: spotId };
+    localStorage.setItem(ROLL_SPOT_KEY, JSON.stringify(spots));
+    setRollSpots(spots);
     setRolls(loadPresets());
     flash("roll saved");
   };
@@ -143,6 +156,9 @@ export function Lens() {
     const r = rolls[name];
     if (!r) return;
     setS({ ...DEFAULTS, ...r });
+    const target = rollSpots[name];
+    if (target) setSpotId(target);
+    setDeck([]);
     flash(`loaded ${name}`);
   };
 
@@ -195,6 +211,10 @@ export function Lens() {
                   className="text-[#5f6b78]"
                   onClick={() => {
                     deletePreset(n);
+                    const spots = { ...loadRollSpots() };
+                    delete spots[n];
+                    localStorage.setItem(ROLL_SPOT_KEY, JSON.stringify(spots));
+                    setRollSpots(spots);
                     setRolls(loadPresets());
                   }}
                 >
