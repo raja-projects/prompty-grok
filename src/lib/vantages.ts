@@ -10,6 +10,8 @@ export interface Vantage {
   prompt: string;
   modes: PovMode[];
   tiers: VantageTier[];
+  /** Vertical sense the camera must follow. */
+  tilt?: "high" | "low";
 }
 
 /** Voyeur vantages: something blurred or dark between lens and subject. */
@@ -20,25 +22,25 @@ const VOYEUR: Vantage[] = [
   { id: "dense-bush", label: "From inside a bush", prompt: "Shot from inside a dense bush, leaves close to the lens and blurred wide across the frame", modes: ["voyeur"], tiers: [2, 3] },
   { id: "grille", label: "Through a window grille", prompt: "Shot through a window grille, dark vertical bars crossing the frame", modes: ["voyeur"], tiers: [3, 4, 5] },
   { id: "compound-wall", label: "Over a compound wall", prompt: "Shot over a compound wall, the rough wall top blurred across the lower frame", modes: ["voyeur"], tiers: [2, 3] },
-  { id: "terrace-above", label: "Down from a terrace", prompt: "Shot down from a terrace one floor above, the floor and the tops of heads in view", modes: ["voyeur"], tiers: [3, 4] },
+  { id: "terrace-above", label: "Down from a terrace", prompt: "Shot down from a terrace one floor above, the floor and the tops of heads in view", modes: ["voyeur"], tiers: [3, 4], tilt: "high" },
   { id: "parked-glass", label: "From a parked vehicle", prompt: "Shot from inside a parked vehicle through the glass, dust and a faint reflection on the pane", modes: ["voyeur"], tiers: [3, 4] },
   { id: "mosquito-net", label: "Through a mosquito net", prompt: "Shot through a mosquito net, a soft grey mesh lying over the whole frame", modes: ["voyeur"], tiers: [4, 5] },
   { id: "bamboo-blind", label: "Through a bamboo blind", prompt: "Shot through a bamboo chick blind, thin split-cane lines across the foreground", modes: ["voyeur"], tiers: [3, 4, 5] },
   { id: "crowd-heads", label: "Over passing heads", prompt: "Shot from the footpath over the heads and shoulders of passers-by, those figures dark and out of focus", modes: ["voyeur"], tiers: [1, 2] },
   { id: "across-street", label: "From a doorway opposite", prompt: "Shot from a doorway across the street, blurred traffic crossing between lens and subject", modes: ["voyeur"], tiers: [2, 3] },
   { id: "ventilator", label: "Through a ventilator", prompt: "Shot through a high wall ventilator, a narrow slot of a frame, the rest of the wall black", modes: ["voyeur"], tiers: [4, 5] },
-  { id: "hidden-cam", label: "Hidden corner camera", prompt: "Shot on a small hidden camera wedged in the corner of the room near the ceiling, wide lens, slight barrel bend, cool washed colour, everything a little distant and small", modes: ["voyeur"], tiers: [4, 5] },
-  { id: "cctv", label: "CCTV", prompt: "Shot on a wall-mounted CCTV camera high in the corner, looking down, flat washed colour, faint sensor grain, everything slightly grey", modes: ["voyeur"], tiers: [1, 2, 3, 4] },
+  { id: "hidden-cam", label: "Hidden corner camera", prompt: "Shot on a small hidden camera wedged in the corner of the room near the ceiling, wide lens, slight barrel bend, cool washed colour, everything a little distant and small", modes: ["voyeur"], tiers: [4, 5], tilt: "high" },
+  { id: "cctv", label: "CCTV", prompt: "Shot on a wall-mounted CCTV camera high in the corner, looking down, flat washed colour, faint sensor grain, everything slightly grey", modes: ["voyeur"], tiers: [1, 2, 3, 4], tilt: "high" },
   { id: "wardrobe-gap", label: "From inside a wardrobe", prompt: "Shot from inside a wardrobe through the gap where the door is left ajar, dark timber edges closing in both sides of the frame, a hanger arm in the near dark", modes: ["voyeur"], tiers: [4, 5] },
   { id: "behind-door", label: "From behind the door", prompt: "Shot from behind a door standing half open, the dark edge of the door a hard band down one side of the frame", modes: ["voyeur"], tiers: [4, 5] },
-  { id: "under-bed", label: "From under the bed", prompt: "Shot from floor level under the bed, the dark bed frame and a sagging spring across the top of the frame, dust and one slipper in the near foreground", modes: ["voyeur"], tiers: [4, 5] },
+  { id: "under-bed", label: "From under the bed", prompt: "Shot from floor level under the bed, the dark bed frame and a sagging spring across the top of the frame, dust and one slipper in the near foreground", modes: ["voyeur"], tiers: [4, 5], tilt: "low" },
   { id: "desk-clutter", label: "Past a desk", prompt: "Shot from a desk past the edge of a laptop and a steel tumbler, both large and soft in the near foreground", modes: ["voyeur"], tiers: [3, 4] },
   { id: "shoe-rack", label: "From behind a shoe rack", prompt: "Shot from low behind a shoe rack, the slats and a few sandals dark across the foreground", modes: ["voyeur"], tiers: [3, 4] },
   { id: "partition-gap", label: "Through a partition gap", prompt: "Shot through the gap where two plywood partitions meet, a narrow vertical slice of the room, dark board edges either side", modes: ["voyeur"], tiers: [3, 4] },
   { id: "phone-propped", label: "From a propped phone", prompt: "Shot from a phone propped on a shelf, tilted a few degrees, the shelf edge running along the bottom of the frame", modes: ["voyeur"], tiers: [4, 5] },
   { id: "almirah-mirror", label: "In a wardrobe mirror", prompt: "Shot as a reflection in a wardrobe mirror, a soft smear across the glass and the frame edge in view", modes: ["voyeur"], tiers: [3, 4] },
   { id: "curtain-gap", label: "Through a curtain gap", prompt: "Shot through a half-open curtain from just outside the room, the blurred curtain edge filling the left third of the frame", modes: ["voyeur"], tiers: [3, 4, 5] },
-  { id: "seat-backs", label: "Over the seat backs", prompt: "Shot from two rows back over the silhouetted heads and seat backs of the row in front, those heads dark and out of focus", modes: ["voyeur"], tiers: [1, 2] },
+  { id: "seat-backs", label: "Over the seat backs", prompt: "Shot from two rows back over the silhouetted heads and seat backs of the row in front, those heads dark and out of focus", modes: ["voyeur"], tiers: [1, 2], tilt: "low" },
   { id: "foliage", label: "Through foliage", prompt: "Shot through dense foreground foliage, out-of-focus leaves and a few thin branches crossing the frame edges", modes: ["voyeur"], tiers: [2, 3] },
   { id: "slats", label: "Through bamboo slats", prompt: "Shot through vertical bamboo slats, the dark slats soft and out of focus in the foreground", modes: ["voyeur"], tiers: [3, 4, 5] },
   { id: "keyhole", label: "Through a keyhole", prompt: "Shot through a hotel door keyhole, circular soft vignette and slight barrel distortion at the frame edges", modes: ["voyeur"], tiers: [4, 5] },
@@ -50,7 +52,7 @@ const VOYEUR: Vantage[] = [
   { id: "mirror-edge", label: "Past a mirror edge", prompt: "Shot from a doorway past the edge of a mirror, the dark mirror frame in the near foreground", modes: ["voyeur"], tiers: [4, 5] },
   { id: "mesh-fence", label: "Through a mesh fence", prompt: "Shot through a chain-link fence, the mesh out of focus across the whole foreground", modes: ["voyeur"], tiers: [2, 3] },
   { id: "between-cars", label: "Between parked cars", prompt: "Shot from between two parked cars, both car bodies dark and out of focus at the frame edges", modes: ["voyeur"], tiers: [2, 3] },
-  { id: "reeds", label: "From low behind reeds", prompt: "Shot low from behind tall reeds, the stalks crossing the frame and out of focus", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "reeds", label: "From low behind reeds", prompt: "Shot low from behind tall reeds, the stalks crossing the frame and out of focus", modes: ["voyeur"], tiers: [2, 3], tilt: "low" },
   { id: "balcony-rail", label: "Past a balcony rail", prompt: "Shot from an adjoining balcony past a rusted iron railing, the bars soft in the foreground", modes: ["voyeur"], tiers: [3, 4] },
 ];
 

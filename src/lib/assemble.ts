@@ -158,6 +158,7 @@ function cameraClause(
   pose: PoseTag,
   contact?: ContactAction,
   camOverride?: CameraAngle,
+  tilt?: "high" | "low",
 ): string {
   if (s.camera === "manual" && s.cameraOverride.trim()) {
     return s.cameraOverride.trim();
@@ -168,7 +169,7 @@ function cameraClause(
   }
   const c = contact ? CONTACT[contact] : undefined;
   const o = contact ? CONTACT_CAMERA[contact]?.[pose] : undefined;
-  const angle = o ? o.camera : c ? c.camera : POSE_CAMERA[pose].cameraAngle;
+  const angle = tilt === "high" ? "high-angle" : tilt === "low" ? "low-angle" : o ? o.camera : c ? c.camera : POSE_CAMERA[pose].cameraAngle;
   const frame = o ? o.framing : c ? c.framing : POSE_CAMERA[pose].framing;
   return `${anglePrompt(angle)}, ${framingPrompt(frame)}, ${LENS[frame]}`;
 }
@@ -275,6 +276,8 @@ export function assemblePrompt(
     ? (CONTACT[contact].clauses[tag] ?? GENERIC[contact])?.replace("{front}", front)
     : undefined;
 
+  // The contact leads. The pose line only supports it.
+
   const mods = modifiers
     .slice(0, 2)
     .map((m) => MODIFIER[m]?.clause && applyCast(MODIFIER[m].clause, cast))
@@ -286,7 +289,7 @@ export function assemblePrompt(
       ? `${touch.pretext}; ${applyCast(clause, cast)}; ${touch.witness}`
       : `${applyCast(POSE_CAMERA[tag].note, cast)}; ${touch.witness}`
     : base && clause
-      ? `${applyCast(base, cast)}; ${applyCast(clause, cast)}`
+      ? `${applyCast(clause, cast)}; ${applyCast(base, cast)}`
       : applyCast(POSE_CAMERA[tag].note, cast);
 
   const withCast = castExtra && !touch ? `${core}; ${castExtra}` : core;
@@ -321,9 +324,10 @@ export function assemblePrompt(
   const anchor = place?.anchor ? ` ${cap(place.anchor)}.` : "";
   const indoor = !/Beach|Outdoors|Street/.test(place?.group ?? "");
   const finish = s.klass && indoor ? ` ${cap(CLASS_CLAUSE[s.klass])}.` : "";
-  const head = `${cap(v.prompt)}. ${setting}.${anchor}${finish} ${cap(dress(s, contact))}.`;
+  const head = `${cap(v.prompt)}. ${setting}.${anchor}${finish}`;
+  const clothLine = `${cap(dress(s, contact))}.`;
   const surface = brace(place?.id ?? s.room);
-  const cam = cap(cameraClause(s, tag, contact, camOverride));
+  const cam = cap(cameraClause(s, tag, contact, camOverride, v.tilt));
 
   if (s.mode === "B") {
     const drift =
@@ -331,7 +335,7 @@ export function assemblePrompt(
         ? "move her hands to the other woman's hips"
         : "move his hands to her hips";
     return {
-      prompt: stripRed(`${head} Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`, surface),
+      prompt: stripRed(`${head} ${geometry}. Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${clothLine} ${cam}. The contact point stays clear to the lens. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`, surface),
       negative: NEGATIVE,
       pose: tag,
       sheet,
@@ -342,7 +346,7 @@ export function assemblePrompt(
   const sheetClause = sheet ? ` ${SHEET_RULE}.` : "";
 
   return {
-    prompt: stripRed(`${head} ${geometry}.${sheetClause} ${cam}. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`, surface),
+    prompt: stripRed(`${head} ${geometry}.${sheetClause} ${clothLine} ${cam}. The contact point stays clear to the lens. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`, surface),
     negative: NEGATIVE,
     pose: tag,
     sheet,
