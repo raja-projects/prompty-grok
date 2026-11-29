@@ -1,3 +1,5 @@
+import type { PoseTag } from "./camera";
+
 export type SpotTier = 1 | 2 | 3 | 4 | 5;
 
 export interface Spot {
@@ -8,6 +10,10 @@ export interface Spot {
   tier: SpotTier;
   lights: string[];
   vantages: string[];
+  /** Fixed geometry the lens must respect, e.g. where the screen is. */
+  anchor?: string;
+  /** Poses the place physically allows. */
+  poses?: PoseTag[];
 }
 
 /** 1 = wide open, 5 = fully private. Drives what is physically possible. */
@@ -21,11 +27,11 @@ export const SPOTS: Spot[] = [
 
   { id: "sleeper-lower", label: "Sleeper bus, lower berth", group: "Bus & train", prompt: "a dim AC sleeper bus lower berth with the curtain half drawn", tier: 5, lights: ["phone-glow", "moonlight", "sodium"], vantages: ["curtain-gap", "slats"] },
   { id: "sleeper-upper", label: "Sleeper bus, upper berth", group: "Bus & train", prompt: "an upper sleeper berth on a night bus, curtain partly open", tier: 5, lights: ["phone-glow", "moonlight"], vantages: ["curtain-gap"] },
-  { id: "bus-back-seat", label: "City bus, last row", group: "Bus & train", prompt: "the last row of a half-empty city bus, blue seats and steel bars", tier: 2, lights: ["window", "overcast"], vantages: ["seat-backs", "window-glass"] },
+  { id: "bus-back-seat", label: "City bus, last row", group: "Bus & train", prompt: "the last row of a half-empty city bus, blue seats and steel grab bars", tier: 2, lights: ["window", "overcast"], vantages: ["seat-backs", "window-glass"], anchor: "the seat backs of the row ahead in front of them, the long window along one side", poses: ["seated-edge", "seated-edge-back", "lap-facing"] },
   { id: "bus-window-seat", label: "Bus window seat", group: "Bus & train", prompt: "a bus window seat with the glass fogged and the town sliding past", tier: 2, lights: ["window", "overcast"], vantages: ["seat-backs"] },
   { id: "train-side-lower", label: "Train, side lower", group: "Bus & train", prompt: "a side lower berth on a night train, blue vinyl and a pinned-up bedsheet", tier: 3, lights: ["tubelight", "moonlight"], vantages: ["curtain-gap", "seat-backs"] },
-  { id: "train-doorway", label: "Train doorway", group: "Bus & train", prompt: "an open train doorway with the fields rushing past and the chain rattling", tier: 2, lights: ["overcast", "window"], vantages: ["pillar", "seat-backs"] },
-  { id: "auto-rickshaw", label: "Auto rickshaw", group: "Bus & train", prompt: "the back of a moving auto rickshaw, vinyl seat and open sides", tier: 3, lights: ["overcast", "sodium"], vantages: ["pillar"] },
+  { id: "train-doorway", label: "Train doorway", group: "Bus & train", prompt: "an open train doorway, the chain across it and fields running past", tier: 2, lights: ["overcast", "window"], vantages: ["pillar", "seat-backs"], anchor: "the open doorway ahead of them with the track running away, the chain at waist height", poses: ["standing-front", "standing-back", "wall-front"] },
+  { id: "auto-rickshaw", label: "Auto rickshaw", group: "Bus & train", prompt: "the narrow back seat of a moving auto rickshaw, black vinyl and a handrail", tier: 3, lights: ["overcast", "sodium"], vantages: ["pillar"], anchor: "the open sides of the rickshaw framing the shot, the driver's back ahead of them", poses: ["seated-edge", "seated-edge-back", "lap-facing", "sitting-side"] },
   { id: "parked-car-back", label: "Parked car, back seat", group: "Bus & train", prompt: "the back seat of a car parked under trees, windows fogging", tier: 4, lights: ["moonlight", "sodium", "phone-glow"], vantages: ["between-cars", "car-seat-gap"] },
   { id: "car-front-gap", label: "Car, through front seats", group: "Bus & train", prompt: "a car interior seen from the front seat, headrests black in the foreground", tier: 3, lights: ["sodium", "moonlight"], vantages: ["car-seat-gap"] },
 
@@ -38,7 +44,7 @@ export const SPOTS: Spot[] = [
   { id: "houseboat-deck", label: "Houseboat side deck", group: "Beach & water", prompt: "the side deck of a moored houseboat, coir rope and a cane chair", tier: 4, lights: ["lantern", "moonlight"], vantages: ["balcony-rail", "reeds"] },
   { id: "waterfall-rocks", label: "Waterfall rocks", group: "Beach & water", prompt: "wet black rocks below a waterfall with spray in the air", tier: 1, lights: ["overcast"], vantages: ["foliage", "pillar"] },
 
-  { id: "lodge-room", label: "Lodge room", group: "Lodge & room", prompt: "a cheap lodge room with a nylon sheet, a ceiling fan and a barred window", tier: 5, lights: ["tubelight", "tungsten"], vantages: ["keyhole", "door-crack"] },
+  { id: "lodge-room", label: "Lodge room", group: "Lodge & room", prompt: "a cheap lodge room with a nylon sheet on the cot and a barred window", tier: 5, lights: ["tubelight", "tungsten"], vantages: ["keyhole", "door-crack"], anchor: "the barred window on the far wall, the door behind them", poses: ["lying-back", "seated-edge", "seated-edge-back", "bent-forward", "straddle-facing"] },
   { id: "lodge-balcony", label: "Lodge balcony", group: "Lodge & room", prompt: "a lodge balcony looking into the next room's window", tier: 4, lights: ["sodium", "moonlight"], vantages: ["balcony-rail", "window-glass", "phone-zoom"] },
   { id: "hotel-corridor", label: "Hotel corridor end", group: "Lodge & room", prompt: "a dead-end hotel corridor, carpet and a service trolley", tier: 4, lights: ["tubelight", "tungsten"], vantages: ["door-crack", "pillar"] },
   { id: "hotel-room", label: "Hotel room", group: "Lodge & room", prompt: "a hotel room with heavy curtains and one bedside lamp", tier: 5, lights: ["tungsten", "led-strip"], vantages: ["keyhole", "curtain-gap", "mirror-edge"] },
@@ -47,8 +53,8 @@ export const SPOTS: Spot[] = [
   { id: "jacuzzi-deck", label: "Resort jacuzzi deck", group: "Lodge & room", prompt: "a resort jacuzzi deck at night with wet tiles and a low lamp", tier: 4, lights: ["lantern", "moonlight"], vantages: ["foliage", "balcony-rail"] },
   { id: "spa-room", label: "Spa treatment room", group: "Lodge & room", prompt: "a dim spa room with a massage table, oil bottles and folded towels", tier: 5, lights: ["tungsten", "led-strip"], vantages: ["door-crack", "curtain-gap"] },
 
-  { id: "theatre-back-row", label: "Theatre back row", group: "Shows & halls", prompt: "the back row of a cinema, red seats and screen light spilling back", tier: 2, lights: ["screen-glow"], vantages: ["seat-backs"] },
-  { id: "cinema-balcony", label: "Cinema balcony corner", group: "Shows & halls", prompt: "the dark corner of a cinema balcony behind the rail", tier: 3, lights: ["screen-glow"], vantages: ["balcony-rail", "seat-backs"] },
+  { id: "theatre-back-row", label: "Theatre back row", group: "Shows & halls", prompt: "the back row of a cinema, red seats and screen light spilling back", tier: 2, lights: ["screen-glow"], vantages: ["seat-backs"], anchor: "the lit screen far ahead of them, rows of seat backs receding toward it", poses: ["seated-edge", "seated-edge-back", "lap-facing", "chair-sit"] },
+  { id: "cinema-balcony", label: "Cinema balcony corner", group: "Shows & halls", prompt: "the dark corner of a cinema balcony behind the rail", tier: 3, lights: ["screen-glow"], vantages: ["balcony-rail", "seat-backs"], anchor: "the screen far below and ahead, the balcony rail in the near foreground", poses: ["seated-edge", "seated-edge-back", "lap-facing"] },
   { id: "wedding-storeroom", label: "Wedding hall storeroom", group: "Shows & halls", prompt: "a wedding hall storeroom stacked with chairs and banana trunks", tier: 5, lights: ["tubelight"], vantages: ["door-crack", "slats"] },
   { id: "wedding-balcony", label: "Wedding hall balcony", group: "Shows & halls", prompt: "a balcony above a wedding hall, garlands and a loudspeaker hanging", tier: 4, lights: ["tungsten", "tubelight"], vantages: ["balcony-rail", "pillar"] },
   { id: "temple-prakaram", label: "Temple prakaram", group: "Temple & festival", prompt: "the stone prakaram of a temple, lamp soot on the pillars", tier: 2, lights: ["lantern", "moonlight"], vantages: ["pillar", "across-street"] },
@@ -61,10 +67,10 @@ export const SPOTS: Spot[] = [
   { id: "shop-back-room", label: "Shop back room", group: "Shops & halls", prompt: "a shop back room of cardboard boxes and a beaded curtain", tier: 5, lights: ["tubelight"], vantages: ["door-crack", "slats"] },
   { id: "tailor-shop", label: "Tailor shop", group: "Shops & halls", prompt: "a tailor's shop with a mirror, bolts of cloth and a treadle machine", tier: 4, lights: ["tubelight", "tungsten"], vantages: ["mirror-edge", "door-crack"] },
   { id: "photo-studio", label: "Photo studio", group: "Shops & halls", prompt: "a small photo studio with a paper backdrop and a tripod", tier: 5, lights: ["softbox", "tungsten"], vantages: ["door-crack", "mirror-edge"] },
-  { id: "cyber-cabin", label: "Cyber cafe cabin", group: "Shops & halls", prompt: "a cyber cafe cabin with a plywood partition and one monitor", tier: 5, lights: ["screen-glow"], vantages: ["door-crack"] },
+  { id: "cyber-cabin", label: "Cyber cafe cabin", group: "Shops & halls", prompt: "a cyber cafe cabin, plywood partition on one side and a desktop monitor on the shelf", tier: 5, lights: ["screen-glow"], vantages: ["door-crack"], anchor: "the monitor glowing on the shelf in front of them, cables hanging", poses: ["chair-sit", "seated-edge", "seated-edge-back", "lap-facing"] },
   { id: "mall-trial-room", label: "Mall trial room", group: "Shops & halls", prompt: "a mall trial room with a curtain, mirror and hooks", tier: 5, lights: ["led-strip"], vantages: ["curtain-gap", "mirror-edge"] },
   { id: "mall-stairwell", label: "Mall stairwell", group: "Shops & halls", prompt: "an empty mall stairwell, concrete steps and a fire door", tier: 4, lights: ["tubelight"], vantages: ["pillar", "door-crack"] },
-  { id: "library-aisle", label: "Library aisle", group: "Shops & halls", prompt: "a library aisle between tall shelves, tube light and dust", tier: 3, lights: ["tubelight"], vantages: ["pillar", "mesh-fence"] },
+  { id: "library-aisle", label: "Library aisle", group: "Shops & halls", prompt: "a library aisle between two tall steel shelves, spine-out books either side", tier: 3, lights: ["tubelight"], vantages: ["pillar", "mesh-fence"], anchor: "shelves pressing close on both sides, the aisle running away from the lens", poses: ["standing-front", "standing-back", "wall-front", "bent-forward"] },
   { id: "college-corridor", label: "College corridor", group: "Shops & halls", prompt: "a college corridor with pillars and a notice board", tier: 3, lights: ["window", "overcast"], vantages: ["pillar", "foliage"] },
 
   { id: "plantation-track", label: "Plantation track", group: "Outdoors", prompt: "a red-earth track between rubber trees, canopy dark above", tier: 2, lights: ["overcast", "moonlight"], vantages: ["foliage", "dense-bush"] },

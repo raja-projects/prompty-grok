@@ -223,6 +223,7 @@ export interface PlaceArg {
   prompt: string;
   tier: number;
   vantages: string[];
+  anchor?: string;
 }
 
 export function assemblePrompt(
@@ -289,7 +290,8 @@ export function assemblePrompt(
   const setting = place
     ? `${cap(place.prompt)} with ${subject(s)}`
     : `${TITLE[s.room]} of ${subject(s)}`;
-  const head = `${cap(v.prompt)}. ${setting}. ${cap(dress(s, contact))}.`;
+  const anchor = place?.anchor ? ` ${cap(place.anchor)}.` : "";
+  const head = `${cap(v.prompt)}. ${setting}.${anchor} ${cap(dress(s, contact))}.`;
   const cam = cap(cameraClause(s, tag, contact));
 
   if (s.mode === "B") {

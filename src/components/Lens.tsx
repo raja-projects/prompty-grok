@@ -6,7 +6,7 @@ import { CONTACT, CONTACT_TAGS, type ContactAction } from "@/lib/contacts";
 import { CAMERA_ANGLES, FRAMINGS, POSE_CAMERA, type PoseTag } from "@/lib/camera";
 import { TOUCH } from "@/lib/touches";
 import { BODY, FACES } from "@/lib/faces";
-import { femaleDresses, femaleHairStyles, maleDresses, maleHairStyles } from "@/lib/wardrobe";
+import { femaleDresses, femaleHairStyles, maleDresses, maleHairStyles, type DressDef } from "@/lib/wardrobe";
 import { VANTAGES, vantagePool } from "@/lib/vantages";
 import { SPOTS, SPOT_GROUPS, TIER_LABEL, spotById } from "@/lib/spots";
 import {
@@ -54,6 +54,15 @@ const RATIOS: Ratio[] = ["1:1", "4:5", "9:16"];
 const pick = <T,>(a: T[], f: T): T =>
   a.length ? a[Math.floor(Math.random() * a.length)]! : f;
 
+const shuffle = <T,>(a: T[]): T[] => {
+  const c = [...a];
+  for (let i = c.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j]!, c[i]!];
+  }
+  return c;
+};
+
 const human = (t: string) =>
   t.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -63,6 +72,13 @@ const chip = (on: boolean) =>
       ? "border-[#7ff0d8] text-[#7ff0d8]"
       : "border-[#232b35] text-[#8d9aa8] hover:border-[#3a4552]"
   }`;
+
+interface Slot {
+  dress: DressDef;
+  hair: DressDef;
+  face: string;
+  body: string;
+}
 
 interface Frame {
   key: number;
@@ -118,23 +134,26 @@ export function Lens() {
     pinned ?? vantagePool(s.pov, spot.tier, spot.vantages)[0] ?? VANTAGES[0]!;
   const previewLight = (lightPin || spot.lights[0] || s.light) as Light;
 
-  const makeFrame = (kept: boolean, i: number): Frame => {
+  const makeFrame = (kept: boolean, slot?: Slot): Frame => {
     const v = pinned ?? pick(vantagePool(s.pov, spot.tier, spot.vantages), VANTAGES[0]!);
     const c = action ? (action as ContactAction) : pick(ACTIONS, undefined as never);
-    const p = c
-      ? pick(CONTACT[c].poses, "standing-front" as PoseTag)
-      : pick(POSES, "standing-front" as PoseTag);
-    const l = (lightPin || pick(spot.lights, s.light)) as Light;
 
-    // Rotation, not chance: every frame in a batch gets a different garment,
-    // hairstyle, face and build. Pins override the rotation.
+    // The place decides which poses are physically possible; the action narrows it.
+    const allowed = spot.poses;
+    const actionPoses = c
+      ? CONTACT[c].poses.filter((x) => !allowed || allowed.includes(x))
+      : [];
+    const p = actionPoses.length
+      ? pick(actionPoses, "standing-front" as PoseTag)
+      : pick(allowed ?? POSES, "standing-front" as PoseTag);
+
+    const l = (lightPin || pick(spot.lights, s.light)) as Light;
     const dresses = femaleDresses(s.femaleAge);
-    const d = dresses.find((x) => x.id === dressPin) ?? dresses[i % dresses.length]!;
+    const d = dresses.find((x) => x.id === dressPin) ?? slot?.dress ?? dresses[0]!;
     const hairs = femaleHairStyles(s.femaleAge);
-    const h = hairs.find((x) => x.id === s.femaleHair) ?? hairs[i % hairs.length]!;
-    const n = keyRef.current;
-    const face = FACES[(i * 7 + n) % FACES.length]!;
-    const body = BODY[(i * 3 + n) % BODY.length]!;
+    const h = hairs.find((x) => x.id === s.femaleHair) ?? slot?.hair ?? hairs[0]!;
+    const face = slot?.face ?? FACES[0]!;
+    const body = slot?.body ?? BODY[0]!;
 
     const a = assemblePrompt(
       {
@@ -160,14 +179,37 @@ export function Lens() {
   };
 
   const shutter = () => {
-    const fresh = Array.from({ length: 10 }, (_, i) => makeFrame(false, i));
+    // Shuffled bags, so ten frames never repeat a face, build, garment or hairstyle.
+    const dresses = shuffle(femaleDresses(s.femaleAge));
+    const hairs = shuffle(femaleHairStyles(s.femaleAge));
+    const faces = shuffle(FACES);
+    const bodies = shuffle(BODY);
+    const fresh = Array.from({ length: 10 }, (_, i) =>
+      makeFrame(false, {
+        dress: dresses[i % dresses.length]!,
+        hair: hairs[i % hairs.length]!,
+        face: faces[i % faces.length]!,
+        body: bodies[i % bodies.length]!,
+      }),
+    );
     setDeck((d) => [...d.filter((x) => x.kept), ...fresh]);
     flash("10 frames");
     if (navigator.vibrate) navigator.vibrate(12);
   };
 
   const reroll = (key: number) =>
-    setDeck((d) => d.map((f, i) => (f.key === key ? makeFrame(f.kept, i) : f)));
+    setDeck((d) =>
+      d.map((f) =>
+        f.key === key
+          ? makeFrame(f.kept, {
+              dress: pick(femaleDresses(s.femaleAge), undefined as never),
+              hair: pick(femaleHairStyles(s.femaleAge), undefined as never),
+              face: pick(FACES, ""),
+              body: pick(BODY, ""),
+            })
+          : f,
+      ),
+    );
 
   const copy = async (text: string) => {
     try {
