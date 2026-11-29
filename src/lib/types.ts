@@ -1,3 +1,4 @@
+export type PovMode = "voyeur" | "real";
 import type { ActionCategoryId } from "./actions";
 import type {
   AspectRatio,
@@ -17,6 +18,8 @@ export type { AspectRatio, CameraAngle, Framing, TimeOfDay };
 export type { PeopleCount, PersonFields, Relationship, ActionCategoryId };
 
 export interface SceneFormState {
+  povMode: PovMode;
+  vantageId: string;
   mode: Mode;
   actionCategory: ActionCategoryId;
   actionId: string;

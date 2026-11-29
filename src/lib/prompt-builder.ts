@@ -22,7 +22,8 @@ import {
 } from "./people";
 import { applyKnownFaceLocks, defaultFaceCutId, getFaceCut, isKnownFaceId } from "./face-cuts";
 import { getDress } from "./dresses";
-import { getPlaceById, randomPlace } from "./places";
+import { getPlaceById, randomPlace, tierOf, type PlaceTier } from "./places";
+import { resolveVantage } from "./vantages";
 import {
   DEFAULT_NEGATIVE,
   DEFAULT_QUALITY_PHRASE,
@@ -185,6 +186,26 @@ function currentPose(state: SceneFormState): PoseTag | null {
   return resolvePose(action);
 }
 
+function actionTier(id: string): PlaceTier {
+  const c = getActionById(id)?.category;
+  if (
+    c === "hardcore" ||
+    c === "hardcore-grk" ||
+    c === "swap-own-grk" ||
+    c === "swap-cross-grk" ||
+    c === "gf-exchange-grk" ||
+    c === "mmf-grk" ||
+    c === "mmmf-grk" ||
+    c === "ffm-grk" ||
+    c === "wlw-grk"
+  )
+    return 5;
+  if (c === "intimate" || c === "crowd-press-grk" || c === "five-couples-games")
+    return 4;
+  if (c === "romance") return 3;
+  return 2;
+}
+
 export function buildPrompts(state: SceneFormState): BuiltPrompts {
   const action = getActionById(state.actionId);
   const place = getPlaceById(state.placeId);
@@ -204,6 +225,15 @@ export function buildPrompts(state: SceneFormState): BuiltPrompts {
     : { cameraAngle: state.cameraAngle, framing: state.framing };
 
   const placeText = place?.prompt ?? "an everyday setting";
+  const placeTier = place ? tierOf(place) : 1;
+  const needTier = actionTier(state.actionId);
+  const guarded = placeTier < needTier;
+  const vantage = resolveVantage(
+    state,
+    Math.max(placeTier, needTier) as PlaceTier,
+    guarded
+  );
+
   const regions = regionCues(state.regionIds);
   const rel = relationshipPhrase(state);
   const lighting = lightingFor(state);
@@ -214,7 +244,8 @@ export function buildPrompts(state: SceneFormState): BuiltPrompts {
   // DRAFT: essentials only, compressed face, one-line quality.
   const short = sanitizeText(
     clean([
-      "real photograph shot on camera",
+      vantage.prompt,
+      "real photograph, available light, no flash, honest imperfect framing",
       isIntimateAction(state.actionId) ? "adult couple in a close intimate moment" : "",
       peopleBlock(state, true),
       rel,
@@ -223,7 +254,8 @@ export function buildPrompts(state: SceneFormState): BuiltPrompts {
       poseText,
       femaleFaceVisibleCue(state, true, cam.cameraAngle),
       femaleBeautyCue(state),
-      `at ${placeText}`,
+      placeText,
+      guarded ? "secluded, out of sight of passers-by" : "",
       `${state.timeOfDay} lighting`,
       camera,
       SHORT_QUALITY,
@@ -236,12 +268,14 @@ export function buildPrompts(state: SceneFormState): BuiltPrompts {
   // FINAL: full face descriptions, full quality block, labelled sections.
   const detailed = sanitizeText(
     sentence([
+      vantage.prompt,
       `Photorealistic real photograph of ${peopleBlock(state, false)}`,
+      `Setting: ${placeText}`,
+      guarded ? "Secluded, out of sight of passers-by" : "",
       rel ? `They share a ${rel}` : "",
       regions ? `Cultural/appearance cues: ${regions}` : "",
       `Action: ${actionText}`,
       poseText ? `Pose: ${poseText}` : "",
-      `Setting: ${placeText}`,
       `Time: ${state.timeOfDay} with ${lighting}`,
       femaleFaceVisibleCue(state, false, cam.cameraAngle)
         ? `Face visibility: ${femaleFaceVisibleCue(state, false, cam.cameraAngle)}`
@@ -300,8 +334,16 @@ export function createStudioDefaults(): SceneFormState {
     skinTone: "Medium wheatish",
     faceCutId: defaultFaceCutId("man", "34", studioRegions),
   });
+  const pov =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("pov") === "real"
+      ? ("real" as const)
+      : ("voyeur" as const);
+
   return {
     mode: "image",
+    povMode: pov,
+    vantageId: "",
     actionCategory: "hardcore",
     actionId: "hc-face-into-central-curve",
     useCustomActionPrompt: false,
@@ -332,6 +374,8 @@ export function createRandomizedDefaults(): SceneFormState {
 
   return {
     mode: "image",
+    povMode: "voyeur",
+    vantageId: "",
     actionCategory: action.category,
     actionId: action.id,
     useCustomActionPrompt: false,

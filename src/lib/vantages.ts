@@ -1,0 +1,61 @@
+import type { PovMode } from "./types";
+
+/** 1 = open public, 5 = fully private. Drives which vantages are legal. */
+export type VantageTier = 1 | 2 | 3 | 4 | 5;
+
+export interface Vantage {
+  id: string;
+  label: string;
+  /** Foreground clause. Always the FIRST clause of the prompt. */
+  prompt: string;
+  modes: PovMode[];
+  tiers: VantageTier[];
+}
+
+/** Voyeur vantages: something blurred or dark between lens and subject. */
+const VOYEUR: Vantage[] = [
+  { id: "curtain-gap", label: "Through a curtain gap", prompt: "Shot from the neighbouring berth through a half-open dark green curtain, the blurred curtain edge filling the left third of the frame", modes: ["voyeur"], tiers: [3, 4, 5] },
+  { id: "seat-backs", label: "Over the seat backs", prompt: "Shot from two rows back over the silhouetted heads and seat backs of the row in front, those heads dark and out of focus", modes: ["voyeur"], tiers: [1, 2] },
+  { id: "foliage", label: "Through foliage", prompt: "Shot through dense foreground foliage, out-of-focus leaves and a few thin branches crossing the frame edges", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "slats", label: "Through bamboo slats", prompt: "Shot through vertical bamboo slats, the dark slats soft and out of focus in the foreground", modes: ["voyeur"], tiers: [3, 4, 5] },
+  { id: "keyhole", label: "Through a keyhole", prompt: "Shot through a hotel door keyhole, circular soft vignette and slight barrel distortion at the frame edges", modes: ["voyeur"], tiers: [4, 5] },
+  { id: "door-crack", label: "Through a door left ajar", prompt: "Shot through a door left a hand's width ajar, a bright vertical sliver of corridor light down one side and the dark door edge cutting the frame", modes: ["voyeur"], tiers: [4, 5] },
+  { id: "washing-line", label: "Past hanging washing", prompt: "Shot past a line of hanging washing, the cloth soft and out of focus across the foreground", modes: ["voyeur"], tiers: [3, 4] },
+  { id: "pillar", label: "From behind a pillar", prompt: "Shot from behind a pillar, its hard vertical edge cutting the left of the frame", modes: ["voyeur"], tiers: [1, 2, 3] },
+  { id: "window-glass", label: "Through a window pane", prompt: "Shot from outside through a window pane, faint ghost reflections on the glass and the sill line across the lower frame", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "car-seat-gap", label: "Between front seat backs", prompt: "Shot from the front seat through the gap between the two seat backs, both headrests dark in the foreground", modes: ["voyeur"], tiers: [4, 5] },
+  { id: "mirror-edge", label: "Past a mirror edge", prompt: "Shot from a doorway past the edge of a mirror, the dark mirror frame in the near foreground", modes: ["voyeur"], tiers: [4, 5] },
+  { id: "mesh-fence", label: "Through a mesh fence", prompt: "Shot through a chain-link fence, the mesh out of focus across the whole foreground", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "between-cars", label: "Between parked cars", prompt: "Shot from between two parked cars, both car bodies dark and out of focus at the frame edges", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "reeds", label: "From low behind reeds", prompt: "Shot low from behind tall reeds, the stalks crossing the frame and out of focus", modes: ["voyeur"], tiers: [2, 3] },
+  { id: "balcony-rail", label: "Past a balcony rail", prompt: "Shot from an adjoining balcony past a rusted iron railing, the bars soft in the foreground", modes: ["voyeur"], tiers: [3, 4] },
+];
+
+/** Real vantages: clean, unobstructed, but still unstaged and available-light. */
+const REAL: Vantage[] = [
+  { id: "eye-level-doc", label: "Straight on, eye level", prompt: "Straight-on documentary photograph at eye level, nothing in the way, subject centred in the frame", modes: ["real"], tiers: [1, 2, 3, 4, 5] },
+  { id: "side-natural", label: "Side view, few paces off", prompt: "Unposed side view from a few paces away at natural eye height, nothing between lens and subject", modes: ["real"], tiers: [1, 2, 3, 4, 5] },
+  { id: "wide-establish", label: "Wide, across the space", prompt: "Wide natural view from across the space, both figures small within the setting", modes: ["real"], tiers: [1, 2, 3, 4, 5] },
+  { id: "over-shoulder", label: "Close over the shoulder", prompt: "Close over-the-shoulder view from just behind, as if standing at their shoulder", modes: ["real"], tiers: [1, 2, 3, 4, 5] },
+  { id: "seated-height", label: "Low, seated height", prompt: "Low available-light view from seated height, natural and unstaged", modes: ["real"], tiers: [1, 2, 3, 4, 5] },
+  { id: "three-quarter", label: "Three-quarter, few paces off", prompt: "Three-quarter view from a few paces off, clear line of sight, nothing in the foreground", modes: ["real"], tiers: [1, 2, 3, 4, 5] },
+];
+
+export const VANTAGES: Vantage[] = [...VOYEUR, ...REAL];
+
+export function resolveVantage(
+  state: { povMode: PovMode; vantageId?: string },
+  tier: number,
+  forceVoyeur: boolean
+): Vantage {
+  const mode: PovMode = forceVoyeur ? "voyeur" : state.povMode;
+  const explicit = VANTAGES.find(
+    (v) => v.id === state.vantageId && v.modes.includes(mode)
+  );
+  if (explicit) return explicit;
+  const inTier = VANTAGES.filter(
+    (v) => v.modes.includes(mode) && v.tiers.includes(tier as VantageTier)
+  );
+  const pool = inTier.length ? inTier : VANTAGES.filter((v) => v.modes.includes(mode));
+  return pool[Math.floor(Math.random() * pool.length)]!;
+}

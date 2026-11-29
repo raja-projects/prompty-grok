@@ -2,7 +2,18 @@ export type GenderMix = "solo-f" | "mf" | "ff" | "mmf" | "ffm" | "mmmf" | "crowd
 export type Ethnicity = "kerala" | "tamil";
 export type Room = "bedroom" | "kitchen" | "bathroom" | "balcony";
 export type Surface = "bed" | "counter" | "wall" | "floor";
-export type Light = "window" | "softbox" | "overcast";
+export type Light =
+  | "window"
+  | "softbox"
+  | "overcast"
+  | "tungsten"
+  | "tubelight"
+  | "sodium"
+  | "phone-glow"
+  | "screen-glow"
+  | "led-strip"
+  | "moonlight"
+  | "lantern";
 export type Covering = "pallu-hip" | "saree-waist" | "bedsheet" | "none";
 export type Garment = "saree" | "half-saree" | "churidar" | "kurta-skirt";
 export type Ratio = "1:1" | "4:5" | "9:16";
@@ -150,6 +161,14 @@ export const LIGHT_LABEL: Record<Light, string> = {
   window: "bright window daylight, even",
   softbox: "large softbox, flat and bright",
   overcast: "bright overcast, evenly diffused",
+  tungsten: "single warm tungsten bulb, deep falloff into shadow",
+  tubelight: "harsh overhead tube light, flat and slightly green",
+  sodium: "orange sodium streetlight from outside, low and uneven",
+  "phone-glow": "faint cool phone glow on faces, everything else dark",
+  "screen-glow": "cold blue-white screen glow from the front, rest near black",
+  "led-strip": "dim blue-white LED strip above, deep shadows",
+  moonlight: "weak moonlight, cool and very low",
+  lantern: "warm hurricane lantern, small pool of light, darkness beyond",
 };
 
 export const COVER_LABEL: Record<Covering, string> = {

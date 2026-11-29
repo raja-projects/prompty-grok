@@ -212,3 +212,20 @@ export function randomPlace(preferIds?: string[]): PlaceItem {
   }
   return PLACES[Math.floor(Math.random() * PLACES.length)]!;
 }
+
+export type PlaceTier = 1 | 2 | 3 | 4 | 5;
+
+const T5 = /(bedroom|hotel|boat-house|storeroom|bathroom|jacuzzi|cabana|spa-|serviced-apt|co-working|pg-corridor|hostel-terrace|shower)/;
+const T4 = /(corridor|stairwell|stair-landing|elevator|alcove|underpass|retiring|cyber-cafe|phone-booth|photo-studio|godown|back-door|loading-bay|canteen|warehouse)/;
+const T3 = /(hedge|gazebo|park-lake|night-lamp|culvert|drain|grove|cane-field|orchard|plantation|tea-estate|spice|vineyard|rubber|paddy|jetty|pier|rock|cave|shelter|pullout|viewpoint|terrace|balcony|rooftop|car-|bike-|auto-|taxi|suv-)/;
+const T2 = /(park|beach|garden|temple|church|mosque|gurdwara|zoo|botanical|aquarium|museum|gallery|monument|fort|palace|lighthouse|waterfall|dam|hills|backwaters|pond|rainforest|riverside|houseboat|ferry)/;
+
+/** How private the place is. 1 = open public, 5 = fully private. */
+export function tierOf(p: PlaceItem): PlaceTier {
+  const hay = p.id;
+  if (T5.test(hay)) return 5;
+  if (T4.test(hay)) return 4;
+  if (T3.test(hay)) return 3;
+  if (T2.test(hay)) return 2;
+  return 1;
+}
