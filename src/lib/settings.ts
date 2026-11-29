@@ -191,7 +191,7 @@ export const COVER_LABEL: Record<Covering, string> = {
 };
 
 export const COLOURS = [
-  "deep ruby red", "royal blue", "emerald green", "midnight black", "ivory white",
+  "ruby", "royal blue", "emerald green", "midnight black", "ivory white",
   "champagne gold", "silver grey", "burgundy wine", "coral pink", "peach",
   "mint teal", "lavender purple", "mustard yellow", "olive green", "navy blue",
   "blush pink", "cream beige", "chocolate brown", "rose gold", "turquoise",
@@ -203,7 +203,13 @@ export const NEGATIVE =
 
 /** Realism floor. Rooms and cloth have to look used, not styled. */
 export const REALISM =
-  "real skin with pores, fine uneven tone, faint shine, stray hairs; real fabric weave, wrinkles, slight wear";
+  "real skin with pores, fine uneven tone, faint shine, stray hairs; real fabric weave, wrinkles, slight wear, faded dye, worn edges, dust in the corners, scuffed paint";
+
+/** Muted palette for him, so he never fights her colour. */
+export const MCOLOURS = [
+  "navy blue", "olive green", "silver grey", "cream beige",
+  "chocolate brown", "midnight black", "mustard yellow", "burgundy wine",
+] as const;
 
 /** Strips every face sentence, for when reactions are switched off. */
 export function stripExpressions(text: string): string {

@@ -24,7 +24,16 @@ export type ContactAction =
   | "navel-lick"
   | "buttock-press"
   | "crease-press"
-  | "pussy-rub-behind";
+  | "pussy-rub-behind"
+  | "missionary"
+  | "from-behind"
+  | "cowgirl"
+  | "reverse"
+  | "spoon"
+  | "standing"
+  | "edge-of-bed"
+  | "chair"
+  | "lotus";
 
 /** Woman-only base. The man is added by the contact clause. */
 export const BASE: Partial<Record<PoseTag, string>> = {
@@ -61,6 +70,13 @@ export const CONTACT_TAGS: PoseTag[] = [
 
 /** Front-facing contacts: the cloth clears above the hips. */
 export const FRONT_ACTIONS: ContactAction[] = [
+  "missionary",
+  "cowgirl",
+  "spoon",
+  "lotus",
+  "chair",
+  "edge-of-bed",
+  "standing",
   "fingering-front",
   "pussy-lick",
   "pussy-press-front",
@@ -82,6 +98,7 @@ export const BREAST_ACTIONS: ContactAction[] = [
 
 /** Contacts whose camera is behind her; these use a garment's rear state. */
 export const REAR_ACTIONS: ContactAction[] = [
+  "from-behind",
   "buttock-press",
   "crease-press",
   "asshole-lick",
@@ -438,6 +455,112 @@ export const CONTACT: Record<ContactAction, ContactDef> = {
       "lying-back": "his hand closed around her ankle, lifting her foot to his chest",
       "seated-edge-back": "his hand closed around her ankle, drawing her foot up",
       "side-lying": "his hand closed around her top ankle, holding her leg up",
+    },
+  },
+  missionary: {
+    label: "Missionary",
+    camera: "side",
+    framing: "3/4-body",
+    poses: ["lying-back", "seated-edge-back", "lap-facing"],
+    clauses: {
+      "lying-back":
+        "he is over her between her thighs, hips fitted to hers, his weight on one forearm beside her head, her knees up either side of him, one long stroke drawn back",
+      "seated-edge-back":
+        "she leans back on her hands and he stands into her between her knees, both hands at her waist, one long stroke drawn back",
+      "lap-facing":
+        "she sits across his lap and settles down onto him, her arms around his neck, he holds her waist and lifts her slowly",
+    },
+  },
+  "from-behind": {
+    label: "From behind",
+    camera: "back-low",
+    framing: "3/4-body",
+    poses: ["all-fours", "bent-forward", "table-brace", "prone"],
+    clauses: {
+      "all-fours":
+        "he kneels behind her and is in her from behind, hips pressed to her seat, both hands on her waist drawing her back, one long stroke",
+      "bent-forward":
+        "he stands behind her and is in her from behind, both hands on her hips, one long stroke drawn back",
+      "table-brace":
+        "he stands behind her braced over the surface and is in her from behind, hands on her hips, one long stroke",
+      prone:
+        "he lies over her back and is in her from behind, forearms braced either side of her shoulders, slow deep strokes",
+    },
+  },
+  cowgirl: {
+    label: "Cowgirl",
+    camera: "front",
+    framing: "3/4-body",
+    poses: ["straddle-facing", "seated-edge-back"],
+    clauses: {
+      "straddle-facing":
+        "she is over him facing him, settled down onto him, hands flat on his chest, rising and dropping slowly",
+      "seated-edge-back":
+        "she sits astride him facing him, settled down onto him, his hands at her waist guiding her slowly",
+    },
+  },
+  reverse: {
+    label: "Reverse",
+    camera: "back",
+    framing: "half-body",
+    poses: ["straddle-away"],
+    clauses: {
+      "straddle-away":
+        "she is over him facing away, settled down onto him, leaning forward on her hands, he holds her waist and rocks her slowly",
+    },
+  },
+  spoon: {
+    label: "Spoon",
+    camera: "side",
+    framing: "half-body",
+    poses: ["side-lying"],
+    clauses: {
+      "side-lying":
+        "they lie on their sides, he fitted close behind her and in her from behind, one hand on her hip, slow even strokes, her top leg lifted over his",
+    },
+  },
+  standing: {
+    label: "Standing",
+    camera: "side",
+    framing: "full-body",
+    poses: ["wall-front", "standing-front", "lifted"],
+    clauses: {
+      "wall-front":
+        "he holds her back to the wall, one leg hooked over his hip, and is in her, one hand under her thigh",
+      "standing-front":
+        "she is lifted onto her toes against him, arms round his neck, he holds her seat and is in her",
+      lifted:
+        "he carries her back to the wall, her legs locked round him, and is in her, both hands under her seat",
+    },
+  },
+  "edge-of-bed": {
+    label: "Edge of bed",
+    camera: "side",
+    framing: "3/4-body",
+    poses: ["seated-edge"],
+    clauses: {
+      "seated-edge":
+        "she sits at the edge of the surface, he stands between her knees and is in her, her calves hooked round his legs, his hands at her waist",
+    },
+  },
+  chair: {
+    label: "Chair",
+    camera: "3/4",
+    framing: "full-body",
+    poses: ["chair-sit"],
+    clauses: {
+      "chair-sit":
+        "she sits astride him in the chair, settled down onto him, arms round his neck, he holds her waist and lifts her slowly",
+    },
+  },
+  lotus: {
+    label: "Lotus",
+    camera: "3/4",
+    framing: "full-body",
+    poses: ["lap-facing"],
+    clauses: {
+      "lap-facing":
+        "she sits across his lap facing him, legs wrapped round his waist, settled onto him, foreheads together, rocking slowly",
     },
   },
 };

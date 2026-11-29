@@ -202,7 +202,6 @@ const LENS: Record<string, string> = {
 const RED = /\b(flushed|blushing|blush|aroused|reddish|red)\b/gi;
 
 /** No red-face words. Strips them and tidies the punctuation they leave. */
-const DIM_LIGHTS = ["phone-glow", "screen-glow", "moonlight", "led-strip", "lantern"];
 
 /** What she is braced on, per place family. Fills the `surface` token. */
 function brace(id: string): string {

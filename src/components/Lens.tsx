@@ -24,6 +24,7 @@ import {
   LIGHT_LABEL,
   DIM_LIGHTS,
   COLOURS,
+  MCOLOURS,
   type Settings,
   type Mode,
   type GenderMix,
@@ -79,6 +80,8 @@ interface Slot {
   hair: DressDef;
   face: string;
   body: string;
+  colour: string;
+  maleColour: string;
 }
 
 interface Frame {
@@ -160,6 +163,15 @@ export function Lens() {
     const h = hairs.find((x) => x.id === hairPin) ?? slot?.hair ?? hairs[0]!;
     const face = slot?.face ?? FACES[0]!;
     const body = slot?.body ?? BODY[0]!;
+    // Colour is drawn like everything else, so no prompt ships colourless.
+    const fc =
+      s.femaleColour === "plain"
+        ? ""
+        : s.femaleColour || slot?.colour || pick([...COLOURS], "ivory white");
+    const mc =
+      s.maleColour === "plain"
+        ? ""
+        : s.maleColour || slot?.maleColour || pick([...MCOLOURS], "navy blue");
 
     const a = assemblePrompt(
       {
@@ -167,6 +179,8 @@ export function Lens() {
         light: l,
         femaleDress: d.id,
         femaleHair: h.id,
+        femaleColour: fc,
+        maleColour: mc,
         bodyNote: `beautiful, ${face}, ${body}`,
         vantage: v.id,
       },
@@ -201,6 +215,8 @@ export function Lens() {
       hair: hairs[0]!,
       face: FACES[0]!,
       body: BODY[0]!,
+      colour: COLOURS[0]!,
+      maleColour: MCOLOURS[0]!,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewKey]);
@@ -211,12 +227,16 @@ export function Lens() {
     const hairs = shuffle(femaleHairStyles(s.femaleAge));
     const faces = shuffle(FACES);
     const bodies = shuffle(BODY);
+    const colours = shuffle([...COLOURS]);
+    const mcols = shuffle([...MCOLOURS]);
     const fresh = Array.from({ length: 10 }, (_, i) =>
       makeFrame(false, {
         dress: dresses[i % dresses.length]!,
         hair: hairs[i % hairs.length]!,
         face: faces[i % faces.length]!,
         body: bodies[i % bodies.length]!,
+        colour: colours[i % colours.length]!,
+        maleColour: mcols[i % mcols.length]!,
       }),
     );
     setDeck((d) => [...d.filter((x) => x.kept), ...fresh]);
@@ -233,6 +253,8 @@ export function Lens() {
               hair: pick(femaleHairStyles(s.femaleAge), undefined as never),
               face: pick(FACES, ""),
               body: pick(BODY, ""),
+              colour: pick([...COLOURS], "ivory white"),
+              maleColour: pick([...MCOLOURS], "navy blue"),
             })
           : f,
       ),
@@ -501,7 +523,10 @@ export function Lens() {
         <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">her colour</p>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => patch((p) => ({ ...p, femaleColour: "" }))} className={chip(s.femaleColour === "")}>
-            none
+            shuffle
+          </button>
+          <button type="button" onClick={() => patch((p) => ({ ...p, femaleColour: "plain" }))} className={chip(s.femaleColour === "plain")}>
+            no colour
           </button>
           {COLOURS.map((c) => (
             <button key={c} type="button" onClick={() => patch((p) => ({ ...p, femaleColour: c }))} className={chip(s.femaleColour === c)}>
@@ -513,7 +538,10 @@ export function Lens() {
         <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">his colour</p>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => patch((p) => ({ ...p, maleColour: "" }))} className={chip(s.maleColour === "")}>
-            none
+            shuffle
+          </button>
+          <button type="button" onClick={() => patch((p) => ({ ...p, maleColour: "plain" }))} className={chip(s.maleColour === "plain")}>
+            no colour
           </button>
           {COLOURS.map((c) => (
             <button key={c} type="button" onClick={() => patch((p) => ({ ...p, maleColour: c }))} className={chip(s.maleColour === c)}>

@@ -360,10 +360,10 @@ export function findHair(
 
 /** The exact point her hand must reach, named for the garment he is wearing. */
 export function frontPhrase(id: string): string {
-  if (id.includes("shorts")) return "the crotch of his shorts";
-  if (id.includes("jeans")) return "the crotch of his jeans";
-  if (id.includes("trousers") || id.includes("formal")) return "the crotch of his trousers";
-  if (id.includes("track")) return "the crotch of his track pants";
+  if (id.includes("shorts")) return "the front of his shorts";
+  if (id.includes("jeans")) return "the front of his jeans";
+  if (id.includes("trousers") || id.includes("formal")) return "the front of his trousers";
+  if (id.includes("track")) return "the front of his track pants";
   if (id.includes("mundu")) return "the fold at the front of his mundu";
   if (id.includes("veshti")) return "the fold at the front of his veshti";
   if (id.includes("dhoti")) return "the fold at the front of his dhoti";
