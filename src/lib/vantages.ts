@@ -48,6 +48,19 @@ export function vantagesFor(mode: PovMode): Vantage[] {
   return VANTAGES.filter((v) => v.modes.includes(mode));
 }
 
+/** Legal vantages for a mode at a tier. Room preference beats tier. */
+export function vantagePool(
+  mode: PovMode,
+  tier: number,
+  preferred: string[] = []
+): Vantage[] {
+  const modePool = VANTAGES.filter((v) => v.modes.includes(mode));
+  const hits = modePool.filter((v) => preferred.includes(v.id));
+  if (hits.length) return hits;
+  const inTier = modePool.filter((v) => v.tiers.includes(tier as VantageTier));
+  return inTier.length ? inTier : modePool;
+}
+
 export function resolveVantage(
   state: { povMode: PovMode; vantageId?: string; placeId?: string; actionId?: string },
   tier: number,
@@ -59,12 +72,7 @@ export function resolveVantage(
     (v) => v.id === state.vantageId && v.modes.includes(mode)
   );
   if (explicit) return explicit;
-  const inTier = VANTAGES.filter(
-    (v) => v.modes.includes(mode) && v.tiers.includes(tier as VantageTier)
-  );
-  const base = inTier.length ? inTier : VANTAGES.filter((v) => v.modes.includes(mode));
-  const hits = base.filter((v) => preferred.includes(v.id));
-  const pool = hits.length ? hits : base;
+  const pool = vantagePool(mode, tier, preferred);
   const seed = `${mode}|${tier}|${state.placeId ?? ""}|${state.actionId ?? ""}`;
   let h = 0;
   for (let i = 0; i < seed.length; i += 1) h = (h * 31 + seed.charCodeAt(i)) % 100000;

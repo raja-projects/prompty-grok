@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { assemblePrompt } from "@/lib/assemble";
 import {
   CONTACT,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/camera";
 import { TOUCH, type TouchKey } from "@/lib/touches";
 import { femaleDresses } from "@/lib/wardrobe";
-import { VANTAGES, resolveVantage } from "@/lib/vantages";
+import { VANTAGES, vantagePool } from "@/lib/vantages";
 import {
   DEFAULTS,
   clampAge,
@@ -48,7 +48,7 @@ type ChipKey =
   | "pov"
   | "vantage";
 
-const FREE: ChipKey[] = ["contact", "touch", "camera", "pov", "vantage"];
+
 
 const CHIP_LABEL: Record<ChipKey, string> = {
   cast: "Cast",
@@ -87,6 +87,7 @@ interface Card {
   key: number;
   label: string;
   prompt: string;
+  negative: string;
   locked: boolean;
 }
 
@@ -120,18 +121,17 @@ export function Studio() {
   };
 
   const makeCard = (locked: boolean): Card => {
-    const v = resolveVantage(
-      { povMode: s.pov, vantageId: s.vantage, placeId: s.room },
-      5,
-      false,
-      ROOM_BIAS[s.room],
-    );
+    const pinned = s.vantage
+      ? VANTAGES.find((x) => x.id === s.vantage && x.modes.includes(s.pov))
+      : undefined;
+    const v = pinned ?? pick(vantagePool(s.pov, 5, ROOM_BIAS[s.room]));
     const p = pick(POSES);
     const a = assemblePrompt({ ...s, vantage: v.id }, p, contact ?? undefined, []);
     return {
       key: keyRef.current++,
       label: `${v.label} · ${human(p)}`,
       prompt: a.prompt,
+      negative: a.negative,
       locked,
     };
   };
@@ -552,7 +552,14 @@ export function Studio() {
       {!s.gemini && deck.length ? (
         <details className="text-[10px] text-prompty-muted">
           <summary className="cursor-pointer">negative (not for Gemini)</summary>
-          <p className="mt-1 text-[11px]">{deck[0]?.prompt ? "see assembler NEGATIVE" : ""}</p>
+          <p className="mt-1 select-all text-[11px]">{deck[0]?.negative}</p>
+          <button
+            type="button"
+            onClick={() => deck[0] && copyOne(deck[0].negative)}
+            className="mt-1 rounded-md border border-prompty-line px-2 py-1 text-[11px]"
+          >
+            copy negative
+          </button>
         </details>
       ) : null}
 
