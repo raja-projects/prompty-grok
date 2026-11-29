@@ -246,6 +246,7 @@ export interface PlaceArg {
   tier: number;
   vantages: string[];
   anchor?: string;
+  group?: string;
 }
 
 export function assemblePrompt(
@@ -318,7 +319,8 @@ export function assemblePrompt(
     ? `${cap(place.prompt)} with ${subject(s)}`
     : `${TITLE[s.room]} of ${subject(s)}`;
   const anchor = place?.anchor ? ` ${cap(place.anchor)}.` : "";
-  const finish = s.klass ? ` ${cap(CLASS_CLAUSE[s.klass])}.` : "";
+  const indoor = !/Beach|Outdoors|Street/.test(place?.group ?? "");
+  const finish = s.klass && indoor ? ` ${cap(CLASS_CLAUSE[s.klass])}.` : "";
   const head = `${cap(v.prompt)}. ${setting}.${anchor}${finish} ${cap(dress(s, contact))}.`;
   const surface = brace(place?.id ?? s.room);
   const cam = cap(cameraClause(s, tag, contact, camOverride));
