@@ -3,11 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-}
-
-html {
-  scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 html,
@@ -16,30 +12,28 @@ body {
 }
 
 body {
-  background-color: #f2f5f8;
-  color: #0f151d;
+  background-color: #0a0c0f;
+  color: #e7ecf2;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: #b8ecdd;
-  color: #0f151d;
+  background: #7ff0d8;
+  color: #0a0c0f;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #c8d2dc transparent;
+  scrollbar-color: #2a323c transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #c8d2dc;
-  border: 2px solid transparent;
-  background-clip: content-box;
+  background: #2a323c;
   border-radius: 999px;
 }
 
@@ -47,40 +41,26 @@ body {
   background: transparent;
 }
 
-.on-ink * {
-  scrollbar-color: #2c3846 transparent;
-}
-
-.on-ink *::-webkit-scrollbar-thumb {
-  background: #2c3846;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
 input[type="range"] {
-  accent-color: #0f9e7d;
+  accent-color: #7ff0d8;
 }
 
 select option {
-  background: #ffffff;
-  color: #0f151d;
+  background: #12171d;
+  color: #e7ecf2;
 }
 
-.section-anchor {
-  scroll-margin-top: 84px;
+.no-bar {
+  scrollbar-width: none;
 }
 
-.rail-btn {
-  transition: background-color 0.15s ease, color 0.15s ease;
+.no-bar::-webkit-scrollbar {
+  display: none;
 }
 
-.rail-btn[data-active="true"] {
-  background: #6fe3c8;
-  color: #0d131a;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+.sprocket {
+  background-image: radial-gradient(circle, #0a0c0f 2px, transparent 2.5px);
+  background-size: 100% 14px;
+  background-repeat: repeat-y;
+  background-position: center 6px;
 }

@@ -1,0 +1,92 @@
+export type SpotTier = 1 | 2 | 3 | 4 | 5;
+
+export interface Spot {
+  id: string;
+  label: string;
+  group: string;
+  prompt: string;
+  tier: SpotTier;
+  lights: string[];
+  vantages: string[];
+}
+
+/** 1 = wide open, 5 = fully private. Drives what is physically possible. */
+export const SPOTS: Spot[] = [
+  { id: "home-bedroom", label: "Home bedroom", group: "Home", prompt: "a lived-in bedroom with a steel cot and a folded bedsheet", tier: 5, lights: ["tungsten", "tubelight", "moonlight"], vantages: ["door-crack", "mirror-edge", "curtain-gap"] },
+  { id: "home-kitchen", label: "Home kitchen", group: "Home", prompt: "a narrow home kitchen, vessels stacked and a single bulb on", tier: 4, lights: ["tungsten", "tubelight"], vantages: ["door-crack", "curtain-gap"] },
+  { id: "home-bathroom", label: "Home bathroom", group: "Home", prompt: "a small tiled bathroom with a bucket and a wet floor", tier: 5, lights: ["tubelight", "tungsten"], vantages: ["door-crack", "mirror-edge"] },
+  { id: "home-balcony", label: "Home balcony", group: "Home", prompt: "a first-floor balcony with a rusted rail and washing hung out", tier: 3, lights: ["sodium", "moonlight", "tubelight"], vantages: ["balcony-rail", "window-glass", "washing-line"] },
+  { id: "home-terrace", label: "Home terrace, night", group: "Home", prompt: "a flat terrace at night beside a water tank, city glow beyond", tier: 3, lights: ["moonlight", "sodium"], vantages: ["washing-line", "pillar"] },
+  { id: "pg-corridor", label: "PG corridor", group: "Home", prompt: "a long PG corridor with doors ajar and tube lights buzzing", tier: 4, lights: ["tubelight"], vantages: ["door-crack", "pillar"] },
+
+  { id: "sleeper-lower", label: "Sleeper bus, lower berth", group: "Bus & train", prompt: "a dim AC sleeper bus lower berth with the curtain half drawn", tier: 5, lights: ["phone-glow", "moonlight", "sodium"], vantages: ["curtain-gap", "slats"] },
+  { id: "sleeper-upper", label: "Sleeper bus, upper berth", group: "Bus & train", prompt: "an upper sleeper berth on a night bus, curtain partly open", tier: 5, lights: ["phone-glow", "moonlight"], vantages: ["curtain-gap"] },
+  { id: "bus-back-seat", label: "City bus, last row", group: "Bus & train", prompt: "the last row of a half-empty city bus, blue seats and steel bars", tier: 2, lights: ["window", "overcast"], vantages: ["seat-backs", "window-glass"] },
+  { id: "bus-window-seat", label: "Bus window seat", group: "Bus & train", prompt: "a bus window seat with the glass fogged and the town sliding past", tier: 2, lights: ["window", "overcast"], vantages: ["seat-backs"] },
+  { id: "train-side-lower", label: "Train, side lower", group: "Bus & train", prompt: "a side lower berth on a night train, blue vinyl and a pinned-up bedsheet", tier: 3, lights: ["tubelight", "moonlight"], vantages: ["curtain-gap", "seat-backs"] },
+  { id: "train-doorway", label: "Train doorway", group: "Bus & train", prompt: "an open train doorway with the fields rushing past and the chain rattling", tier: 2, lights: ["overcast", "window"], vantages: ["pillar", "seat-backs"] },
+  { id: "auto-rickshaw", label: "Auto rickshaw", group: "Bus & train", prompt: "the back of a moving auto rickshaw, vinyl seat and open sides", tier: 3, lights: ["overcast", "sodium"], vantages: ["pillar"] },
+  { id: "parked-car-back", label: "Parked car, back seat", group: "Bus & train", prompt: "the back seat of a car parked under trees, windows fogging", tier: 4, lights: ["moonlight", "sodium", "phone-glow"], vantages: ["between-cars", "car-seat-gap"] },
+  { id: "car-front-gap", label: "Car, through front seats", group: "Bus & train", prompt: "a car interior seen from the front seat, headrests black in the foreground", tier: 3, lights: ["sodium", "moonlight"], vantages: ["car-seat-gap"] },
+
+  { id: "park-bench", label: "Park bench", group: "Street & park", prompt: "a concrete park bench under a rain tree, dry leaves on the ground", tier: 2, lights: ["overcast", "window"], vantages: ["foliage", "pillar"] },
+  { id: "park-lake-edge", label: "Park lake edge", group: "Street & park", prompt: "a lake edge in a public park, mossy steps and low railing", tier: 2, lights: ["overcast"], vantages: ["reeds", "foliage"] },
+  { id: "beach-sand", label: "Beach, far end", group: "Beach & water", prompt: "a stretch of empty beach sand past the last fishing boats", tier: 1, lights: ["overcast", "moonlight"], vantages: ["reeds", "between-cars"] },
+  { id: "beach-shack", label: "Beach shack", group: "Beach & water", prompt: "a bamboo beach shack with a thatch roof and plastic chairs", tier: 3, lights: ["lantern", "tungsten"], vantages: ["curtain-gap", "washing-line"] },
+  { id: "promenade-wall", label: "Promenade sea wall", group: "Beach & water", prompt: "a sea wall at dusk with crowds thinning out along it", tier: 1, lights: ["sodium", "moonlight"], vantages: ["pillar", "between-cars"] },
+  { id: "backwater-jetty", label: "Backwater jetty", group: "Beach & water", prompt: "a wooden jetty over black backwater, reeds on both sides", tier: 2, lights: ["moonlight", "lantern"], vantages: ["reeds", "foliage"] },
+  { id: "houseboat-deck", label: "Houseboat side deck", group: "Beach & water", prompt: "the side deck of a moored houseboat, coir rope and a cane chair", tier: 4, lights: ["lantern", "moonlight"], vantages: ["balcony-rail", "reeds"] },
+  { id: "waterfall-rocks", label: "Waterfall rocks", group: "Beach & water", prompt: "wet black rocks below a waterfall with spray in the air", tier: 1, lights: ["overcast"], vantages: ["foliage", "pillar"] },
+
+  { id: "lodge-room", label: "Lodge room", group: "Lodge & room", prompt: "a cheap lodge room with a nylon sheet, a ceiling fan and a barred window", tier: 5, lights: ["tubelight", "tungsten"], vantages: ["keyhole", "door-crack"] },
+  { id: "lodge-balcony", label: "Lodge balcony", group: "Lodge & room", prompt: "a lodge balcony looking into the next room's window", tier: 4, lights: ["sodium", "moonlight"], vantages: ["balcony-rail", "window-glass"] },
+  { id: "hotel-corridor", label: "Hotel corridor end", group: "Lodge & room", prompt: "a dead-end hotel corridor, carpet and a service trolley", tier: 4, lights: ["tubelight", "tungsten"], vantages: ["door-crack", "pillar"] },
+  { id: "hotel-room", label: "Hotel room", group: "Lodge & room", prompt: "a hotel room with heavy curtains and one bedside lamp", tier: 5, lights: ["tungsten", "led-strip"], vantages: ["keyhole", "curtain-gap", "mirror-edge"] },
+  { id: "hostel-room", label: "Hostel room", group: "Lodge & room", prompt: "a hostel room with two cots and a wall of taped-up photos", tier: 5, lights: ["tubelight", "phone-glow"], vantages: ["door-crack", "mirror-edge"] },
+  { id: "serviced-apt", label: "Serviced apartment", group: "Lodge & room", prompt: "a bare serviced apartment, blinds half down and a suitcase open", tier: 5, lights: ["tungsten", "led-strip"], vantages: ["curtain-gap", "door-crack"] },
+  { id: "jacuzzi-deck", label: "Resort jacuzzi deck", group: "Lodge & room", prompt: "a resort jacuzzi deck at night with wet tiles and a low lamp", tier: 4, lights: ["lantern", "moonlight"], vantages: ["foliage", "balcony-rail"] },
+  { id: "spa-room", label: "Spa treatment room", group: "Lodge & room", prompt: "a dim spa room with a massage table, oil bottles and folded towels", tier: 5, lights: ["tungsten", "led-strip"], vantages: ["door-crack", "curtain-gap"] },
+
+  { id: "theatre-back-row", label: "Theatre back row", group: "Shows & halls", prompt: "the back row of a cinema, red seats and screen light spilling back", tier: 2, lights: ["screen-glow"], vantages: ["seat-backs"] },
+  { id: "cinema-balcony", label: "Cinema balcony corner", group: "Shows & halls", prompt: "the dark corner of a cinema balcony behind the rail", tier: 3, lights: ["screen-glow"], vantages: ["balcony-rail", "seat-backs"] },
+  { id: "wedding-storeroom", label: "Wedding hall storeroom", group: "Shows & halls", prompt: "a wedding hall storeroom stacked with chairs and banana trunks", tier: 5, lights: ["tubelight"], vantages: ["door-crack", "slats"] },
+  { id: "wedding-balcony", label: "Wedding hall balcony", group: "Shows & halls", prompt: "a balcony above a wedding hall, garlands and a loudspeaker hanging", tier: 4, lights: ["tungsten", "tubelight"], vantages: ["balcony-rail", "pillar"] },
+  { id: "temple-prakaram", label: "Temple prakaram", group: "Temple & festival", prompt: "the stone prakaram of a temple, lamp soot on the pillars", tier: 2, lights: ["lantern", "moonlight"], vantages: ["pillar", "foliage"] },
+  { id: "temple-pond", label: "Temple tank steps", group: "Temple & festival", prompt: "the granite steps of a temple tank, water green and still", tier: 2, lights: ["overcast", "moonlight"], vantages: ["reeds", "pillar"] },
+  { id: "church-compound", label: "Church compound", group: "Temple & festival", prompt: "a church compound with a grotto and coconut palms", tier: 2, lights: ["overcast", "moonlight"], vantages: ["foliage", "pillar"] },
+  { id: "festival-ground", label: "Festival ground", group: "Temple & festival", prompt: "a festival ground at night, generator light and stalls", tier: 1, lights: ["sodium", "tungsten"], vantages: ["between-cars", "pillar"] },
+
+  { id: "tea-shop-back", label: "Tea shop back side", group: "Shops & halls", prompt: "the back side of a tea shop, crates stacked and a tap running", tier: 3, lights: ["tubelight", "tungsten"], vantages: ["slats", "door-crack"] },
+  { id: "toddy-shop", label: "Toddy shop", group: "Shops & halls", prompt: "a toddy shop with a thatch roof, benches and a bare bulb", tier: 3, lights: ["lantern", "tungsten"], vantages: ["slats", "pillar"] },
+  { id: "shop-back-room", label: "Shop back room", group: "Shops & halls", prompt: "a shop back room of cardboard boxes and a beaded curtain", tier: 5, lights: ["tubelight"], vantages: ["door-crack", "slats"] },
+  { id: "tailor-shop", label: "Tailor shop", group: "Shops & halls", prompt: "a tailor's shop with a mirror, bolts of cloth and a treadle machine", tier: 4, lights: ["tubelight", "tungsten"], vantages: ["mirror-edge", "door-crack"] },
+  { id: "photo-studio", label: "Photo studio", group: "Shops & halls", prompt: "a small photo studio with a paper backdrop and a tripod", tier: 5, lights: ["softbox", "tungsten"], vantages: ["door-crack", "mirror-edge"] },
+  { id: "cyber-cabin", label: "Cyber cafe cabin", group: "Shops & halls", prompt: "a cyber cafe cabin with a plywood partition and one monitor", tier: 5, lights: ["screen-glow"], vantages: ["door-crack"] },
+  { id: "mall-trial-room", label: "Mall trial room", group: "Shops & halls", prompt: "a mall trial room with a curtain, mirror and hooks", tier: 5, lights: ["led-strip"], vantages: ["curtain-gap", "mirror-edge"] },
+  { id: "mall-stairwell", label: "Mall stairwell", group: "Shops & halls", prompt: "an empty mall stairwell, concrete steps and a fire door", tier: 4, lights: ["tubelight"], vantages: ["pillar", "door-crack"] },
+  { id: "library-aisle", label: "Library aisle", group: "Shops & halls", prompt: "a library aisle between tall shelves, tube light and dust", tier: 3, lights: ["tubelight"], vantages: ["pillar", "mesh-fence"] },
+  { id: "college-corridor", label: "College corridor", group: "Shops & halls", prompt: "a college corridor with pillars and a notice board", tier: 3, lights: ["window", "overcast"], vantages: ["pillar", "foliage"] },
+
+  { id: "plantation-track", label: "Plantation track", group: "Outdoors", prompt: "a red-earth track between rubber trees, canopy dark above", tier: 2, lights: ["overcast", "moonlight"], vantages: ["foliage"] },
+  { id: "estate-line", label: "Estate labour line", group: "Outdoors", prompt: "a row of estate quarters with a common tap and drying clothes", tier: 3, lights: ["tungsten", "overcast"], vantages: ["door-crack", "washing-line"] },
+  { id: "paddy-bund", label: "Paddy field bund", group: "Outdoors", prompt: "a narrow bund between flooded paddy fields at dusk", tier: 1, lights: ["overcast", "moonlight"], vantages: ["reeds", "foliage"] },
+  { id: "highway-pullout", label: "Highway pullout", group: "Outdoors", prompt: "a gravel pullout off a highway, lorry tarpaulin and cane", tier: 2, lights: ["sodium", "moonlight"], vantages: ["between-cars", "reeds"] },
+  { id: "viewpoint-parking", label: "Viewpoint parking", group: "Outdoors", prompt: "a hill viewpoint parking bay with a low parapet wall", tier: 3, lights: ["moonlight", "overcast"], vantages: ["between-cars", "pillar"] },
+  { id: "godown", label: "Godown", group: "Outdoors", prompt: "a godown of stacked sacks and a hanging bulb", tier: 4, lights: ["tungsten"], vantages: ["slats", "door-crack"] },
+  { id: "under-construction", label: "House under construction", group: "Outdoors", prompt: "an unfinished house shell, cement bags and exposed rods", tier: 4, lights: ["overcast", "tubelight"], vantages: ["pillar", "mesh-fence"] },
+  { id: "bike-parking", label: "Two-wheeler parking", group: "Outdoors", prompt: "a row of parked two-wheelers under a shed", tier: 2, lights: ["tubelight", "overcast"], vantages: ["between-cars", "pillar"] },
+];
+
+export const SPOT_GROUPS = [...new Set(SPOTS.map((s) => s.group))];
+
+export const TIER_LABEL: Record<SpotTier, string> = {
+  1: "wide open",
+  2: "public",
+  3: "quiet corner",
+  4: "semi-private",
+  5: "private",
+};
+
+export function spotById(id: string): Spot {
+  return SPOTS.find((s) => s.id === id) ?? SPOTS[0]!;
+}

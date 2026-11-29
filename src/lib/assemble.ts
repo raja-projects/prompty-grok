@@ -185,11 +185,19 @@ export interface Assembled {
   sheet: boolean;
 }
 
+export interface PlaceArg {
+  id: string;
+  prompt: string;
+  tier: number;
+  vantages: string[];
+}
+
 export function assemblePrompt(
   s: Settings,
   pose?: PoseTag,
   contact?: ContactAction,
   modifiers: ModifierKey[] = [],
+  place?: PlaceArg,
 ): Assembled {
   const tag: PoseTag = pose && POSE_CAMERA[pose] ? pose : "standing-front";
   const cast = castFor(s.genderMix, contact);
@@ -236,13 +244,19 @@ export function assemblePrompt(
   const geometry = s.expressions ? raw : stripExpressions(raw);
   const sheet = coverNeedsSheet(s.covering, s.femaleAge);
 
+  const tier = place?.tier ?? 5;
+  const bias = place?.vantages ?? ROOM_BIAS[s.room];
+  const secluded = !!contact && tier <= 3;
   const v = resolveVantage(
-    { povMode: s.pov, vantageId: s.vantage, placeId: s.room },
-    5,
-    false,
-    ROOM_BIAS[s.room],
+    { povMode: s.pov, vantageId: s.vantage, placeId: place?.id ?? s.room },
+    tier,
+    secluded,
+    bias,
   );
-  const head = `${cap(v.prompt)}. ${TITLE[s.room]} of ${subject(s)}. ${cap(dress(s, contact))}.`;
+  const setting = place
+    ? `${cap(place.prompt)} with ${subject(s)}`
+    : `${TITLE[s.room]} of ${subject(s)}`;
+  const head = `${cap(v.prompt)}. ${setting}. ${cap(dress(s, contact))}.`;
   const cam = cap(cameraClause(s, tag, contact));
 
   if (s.mode === "B") {

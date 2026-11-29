@@ -1,5 +1,5 @@
-import { Studio } from "@/components/Studio";
+import { Lens } from "@/components/Lens";
 
 export default function HomePage() {
-  return <Studio />;
+  return <Lens />;
 }
