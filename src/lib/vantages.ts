@@ -14,7 +14,7 @@ export interface Vantage {
 
 /** Voyeur vantages: something blurred or dark between lens and subject. */
 const VOYEUR: Vantage[] = [
-  { id: "curtain-gap", label: "Through a curtain gap", prompt: "Shot from the neighbouring berth through a half-open dark green curtain, the blurred curtain edge filling the left third of the frame", modes: ["voyeur"], tiers: [3, 4, 5] },
+  { id: "curtain-gap", label: "Through a curtain gap", prompt: "Shot through a half-open curtain from just outside the room, the blurred curtain edge filling the left third of the frame", modes: ["voyeur"], tiers: [3, 4, 5] },
   { id: "seat-backs", label: "Over the seat backs", prompt: "Shot from two rows back over the silhouetted heads and seat backs of the row in front, those heads dark and out of focus", modes: ["voyeur"], tiers: [1, 2] },
   { id: "foliage", label: "Through foliage", prompt: "Shot through dense foreground foliage, out-of-focus leaves and a few thin branches crossing the frame edges", modes: ["voyeur"], tiers: [2, 3] },
   { id: "slats", label: "Through bamboo slats", prompt: "Shot through vertical bamboo slats, the dark slats soft and out of focus in the foreground", modes: ["voyeur"], tiers: [3, 4, 5] },
@@ -23,7 +23,7 @@ const VOYEUR: Vantage[] = [
   { id: "washing-line", label: "Past hanging washing", prompt: "Shot past a line of hanging washing, the cloth soft and out of focus across the foreground", modes: ["voyeur"], tiers: [3, 4] },
   { id: "pillar", label: "From behind a pillar", prompt: "Shot from behind a pillar, its hard vertical edge cutting the left of the frame", modes: ["voyeur"], tiers: [1, 2, 3] },
   { id: "window-glass", label: "Through a window pane", prompt: "Shot from outside through a window pane, faint ghost reflections on the glass and the sill line across the lower frame", modes: ["voyeur"], tiers: [2, 3] },
-  { id: "car-seat-gap", label: "Between front seat backs", prompt: "Shot from the front seat through the gap between the two seat backs, both headrests dark in the foreground", modes: ["voyeur"], tiers: [4, 5] },
+  { id: "car-seat-gap", label: "Between front seat backs", prompt: "Shot from the front seat through the gap between the two seat backs, both headrests dark in the foreground", modes: ["voyeur"], tiers: [2, 3] },
   { id: "mirror-edge", label: "Past a mirror edge", prompt: "Shot from a doorway past the edge of a mirror, the dark mirror frame in the near foreground", modes: ["voyeur"], tiers: [4, 5] },
   { id: "mesh-fence", label: "Through a mesh fence", prompt: "Shot through a chain-link fence, the mesh out of focus across the whole foreground", modes: ["voyeur"], tiers: [2, 3] },
   { id: "between-cars", label: "Between parked cars", prompt: "Shot from between two parked cars, both car bodies dark and out of focus at the frame edges", modes: ["voyeur"], tiers: [2, 3] },
