@@ -46,6 +46,7 @@ export interface Settings {
   maleColour: string;
   pov: Pov;
   vantage: string;
+  sub: string;
   gemini: boolean;
 }
 
@@ -77,6 +78,7 @@ export const DEFAULTS: Settings = {
   maleColour: "",
   pov: "voyeur",
   vantage: "",
+  sub: "",
   gemini: true,
 };
 

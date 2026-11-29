@@ -9,6 +9,7 @@ import { BODY, FACES } from "@/lib/faces";
 import { femaleDresses, femaleHairStyles, maleDresses, maleHairStyles, type DressDef } from "@/lib/wardrobe";
 import { VANTAGES, vantagePool } from "@/lib/vantages";
 import { SPOTS, SPOT_GROUPS, TIER_LABEL, spotById } from "@/lib/spots";
+import { ARRANGE } from "@/lib/arrangements";
 import {
   DEFAULTS,
   clampAge,
@@ -100,6 +101,7 @@ export function Lens() {
   const [query, setQuery] = useState("");
   const [dial, setDial] = useState(false);
   const [action, setAction] = useState<string>("");
+  const [sub, setSub] = useState<string>("");
   const [lightPin, setLightPin] = useState<string>("");
   const [dressPin, setDressPin] = useState<string>("");
   const [hairPin, setHairPin] = useState<string>("");
@@ -142,16 +144,20 @@ export function Lens() {
     const v = pinned ?? pick(vantagePool(s.pov, spot.tier, spot.vantages), VANTAGES[0]!);
     const c = action ? (action as ContactAction) : pick(ACTIONS, undefined as never);
 
-    // The place decides which poses are physically possible; the action narrows it.
+    // A chosen arrangement wins outright. Otherwise the place narrows the
+    // action's own poses, and the action wins over the place.
+    const arranged = ARRANGE.find((x) => x.id === sub);
     const allowed = spot.poses;
     const actionPoses = c
       ? CONTACT[c].poses.filter((x) => !allowed || allowed.includes(x))
       : [];
-    const p = actionPoses.length
-      ? pick(actionPoses, "standing-front" as PoseTag)
-      : c
-        ? pick(CONTACT[c].poses, "standing-front" as PoseTag)
-        : pick(allowed ?? POSES, "standing-front" as PoseTag);
+    const p = arranged
+      ? arranged.pose
+      : actionPoses.length
+        ? pick(actionPoses, "standing-front" as PoseTag)
+        : c
+          ? pick(CONTACT[c].poses, "standing-front" as PoseTag)
+          : pick(allowed ?? POSES, "standing-front" as PoseTag);
 
     const lights = s.noDim
       ? spot.lights.filter((x) => !DIM_LIGHTS.includes(x))
@@ -188,6 +194,7 @@ export function Lens() {
       c,
       [],
       spot,
+      arranged?.camera,
     );
     return {
       key: keyRef.current++,
@@ -203,7 +210,7 @@ export function Lens() {
     spotId, s.pov, s.vantage, action, dressPin, hairPin, lightPin,
     s.covering, s.genderMix, s.femaleAge, s.maleAge, s.maleDress,
     s.femaleColour, s.maleColour, s.touch, s.cameraOverride, s.ratio,
-    s.expressions, s.gemini, s.noDim, s.mode, s.length,
+    s.expressions, s.gemini, s.noDim, s.mode, s.length, sub,
   ].join("|");
 
   // The viewfinder is a live sample frame, rebuilt whenever anything changes.
@@ -439,6 +446,18 @@ export function Lens() {
         {ACTIONS.map((a) => (
           <button key={a} type="button" onClick={() => setAction(a)} className={chip(action === a)}>
             {CONTACT[a].label}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-1 mt-3 text-[9.5px] uppercase tracking-[0.16em] text-[#4e5a67]">arrangement</p>
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" onClick={() => setSub("")} className={chip(sub === "")}>
+          auto
+        </button>
+        {ARRANGE.map((x) => (
+          <button key={x.id} type="button" onClick={() => setSub(x.id)} className={chip(sub === x.id)}>
+            {x.label}
           </button>
         ))}
       </div>

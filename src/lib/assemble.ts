@@ -13,6 +13,7 @@ import {
   FRAMINGS,
   SHEET_RULE,
   type PoseTag,
+  type CameraAngle,
 } from "./camera";
 import { clothState, coverNeedsSheet, type CoverOpts } from "./cover";
 import {
@@ -22,6 +23,7 @@ import {
   FRONT_ACTIONS,
   BREAST_ACTIONS,
   REAR_ACTIONS,
+  GENERIC,
   type ContactAction,
 } from "./contacts";
 import { MODIFIER, type ModifierKey } from "./modifiers";
@@ -154,9 +156,14 @@ function cameraClause(
   s: Settings,
   pose: PoseTag,
   contact?: ContactAction,
+  camOverride?: CameraAngle,
 ): string {
   if (s.camera === "manual" && s.cameraOverride.trim()) {
     return s.cameraOverride.trim();
+  }
+  if (camOverride) {
+    const frame = POSE_CAMERA[pose].framing;
+    return `${anglePrompt(camOverride)}, ${framingPrompt(frame)}, ${LENS[frame]}`;
   }
   const c = contact ? CONTACT[contact] : undefined;
   const o = contact ? CONTACT_CAMERA[contact]?.[pose] : undefined;
@@ -246,6 +253,7 @@ export function assemblePrompt(
   contact?: ContactAction,
   modifiers: ModifierKey[] = [],
   place?: PlaceArg,
+  camOverride?: CameraAngle,
 ): Assembled {
   const tag: PoseTag = pose && POSE_CAMERA[pose] ? pose : "standing-front";
   const cast = castFor(s.genderMix, contact);
@@ -262,7 +270,7 @@ export function assemblePrompt(
         : frontPhrase(findDress(s.maleAge, s.maleDress, false)?.id ?? "");
 
   const clause = contact
-    ? CONTACT[contact].clauses[tag]?.replace("{front}", front)
+    ? (CONTACT[contact].clauses[tag] ?? GENERIC[contact])?.replace("{front}", front)
     : undefined;
 
   const mods = modifiers
@@ -311,7 +319,7 @@ export function assemblePrompt(
   const anchor = place?.anchor ? ` ${cap(place.anchor)}.` : "";
   const head = `${cap(v.prompt)}. ${setting}.${anchor} ${cap(dress(s, contact))}.`;
   const surface = brace(place?.id ?? s.room);
-  const cam = cap(cameraClause(s, tag, contact));
+  const cam = cap(cameraClause(s, tag, contact, camOverride));
 
   if (s.mode === "B") {
     const drift =

@@ -566,6 +566,43 @@ export const CONTACT: Record<ContactAction, ContactDef> = {
   },
 };
 
+/** Posture-neutral fallback, so any action survives any arrangement. */
+export const GENERIC: Record<ContactAction, string> = {
+  "asshole-lick": "his face pressed into the centre line of her backside, one hand spreading her seat",
+  "fingering-front": "his hand between her thighs, two fingers working in slow circles",
+  "anal-finger": "one fingertip pressed just past the centre line of her backside",
+  "pussy-press-front": "his palm flat and low over her front, holding still",
+  "nipple-pinch": "his thumb and finger closed on one point of her chest, tugging",
+  "nipple-tongue": "his tongue circling one point of her chest",
+  "thigh-kiss": "his mouth pressed to the inside of her thigh",
+  spank: "his palm coming down flat on her backside, the cloth snapping",
+  "her-hand-on-his-chest": "her palm flat on his chest, fingers spread",
+  "her-fingers-in-his-mouth": "two of her fingers between his lips",
+  "back-scratch": "her nails dragging down his back",
+  tribbing: "their thighs interlocked, fronts pressed, hips rocking",
+  "wrist-hold-her": "his hand closed around both her wrists",
+  "foot-hold": "his hand closed around her ankle, her foot lifted",
+  "pussy-lick": "his face pressed close to her front, one hand on her hip",
+  "dick-suck": "her face at his lap, one hand braced on his thigh",
+  "dick-hold": "her fingers cupped over {front}",
+  "breast-press": "his palm flat and pressing over her upper front, fingers spread",
+  "breast-suck": "his mouth at the upper curve, one hand cupping from beneath",
+  "armpit-lick": "his mouth pressed into the hollow of her armpit, her arm lifted",
+  "navel-lick": "his mouth at her navel, one hand flat on her hip",
+  "buttock-press": "his palm flat on the curve below her waistband, pressing in",
+  "crease-press": "his palm pressing into the centre line of her backside",
+  "pussy-rub-behind": "his hand round and down between her thighs, slow circles at her front",
+  missionary: "he is in her, hips fitted to hers, one long stroke",
+  "from-behind": "he is in her from behind, both hands at her waist",
+  cowgirl: "she is over him, settled down onto him, hands on his chest",
+  reverse: "she is over him facing away, settled onto him, leaning forward on her hands",
+  spoon: "he is fitted behind her and in her from behind, one hand on her hip",
+  standing: "he holds her against him and is in her",
+  "edge-of-bed": "he stands between her knees and is in her, hands at her waist",
+  chair: "she is astride him in the chair, settled onto him",
+  lotus: "she sits across his lap facing him, legs round his waist, settled onto him",
+};
+
 export function contactLabel(a: ContactAction): string {
   return CONTACT[a].label;
 }
