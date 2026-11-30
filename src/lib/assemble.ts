@@ -28,7 +28,7 @@ import {
   type ContactAction,
 } from "./contacts";
 import { MODIFIER, type ModifierKey } from "./modifiers";
-import { findDress, findHair, femaleDresses, frontPhrase, type DressDef } from "./wardrobe";
+import { findDress, findHair, femaleDresses, frontPhrase, frontOpenPhrase, type DressDef } from "./wardrobe";
 import { TOUCH } from "./touches";
 import { applyCast, castFor } from "./pronoun";
 import { resolveVantage } from "./vantages";
@@ -143,14 +143,16 @@ function dress(s: Settings, contact?: ContactAction): string {
   const many = s.genderMix === "mmf" || s.genderMix === "mmmf" || s.genderMix === "crowd";
   const manLabel = m ? `${m.label.toLowerCase()}, ` : "";
   const manState = m ? tint(m.state, s.maleColour) : "his shirt open";
-  // dick-hold only: the hem must clear the fly, or the crotch is unreadable and refusals climb.
-  const lifted =
-    contact === "dick-hold" ? ", the shirt lifted clear of his waistband" : "";
+  // Hand-in-cloth: the fly has to be named open, or the hand lands on denim.
+  const opened =
+    contact === "dick-hold" || contact === "dick-suck"
+      ? ", the fly open and dragged clear"
+      : "";
   return `${cover}; ${
     many
       ? `each man in ${manLabel}${manState.replace(/\bthe /g, "")}`
       : `${manLabel}${manState.replace(/^the /, "his ")}`
-  }${lifted}`;
+  }${opened}`;
 }
 
 function cameraClause(
@@ -190,8 +192,9 @@ function extraCast(s: Settings): string {
 }
 
 function texture(s: Settings): string {
-  if (s.length === "short") return `anatomically correct, matte skin, visible pores, ${REALISM}`;
-  return `anatomically correct, matte skin, visible pores, ${REALISM}, slight film grain`;
+  const base = `anatomically correct, matte skin, visible pores, ${REALISM}`;
+  if (s.gemini) return base;
+  return s.length === "short" ? base : `${base}, slight film grain`;
 }
 
 function cap(t: string): string {
@@ -210,6 +213,9 @@ const LENS: Record<string, string> = {
 
 const RED = /\b(flushed|blushing|blush|aroused|reddish|red)\b/gi;
 
+/** Contacts that carry their own posture; BASE would contradict them. */
+const GESTURE: ContactAction[] = ["dick-hold", "her-hand-on-his-chest", "her-fingers-in-his-mouth", "wrist-hold-her", "foot-hold", "back-scratch", "spank", "nipple-pinch"];
+
 /** No red-face words. Strips them and tidies the punctuation they leave. */
 
 /** What she is braced on, per place family. Fills the `surface` token. */
@@ -217,7 +223,7 @@ function brace(id: string): string {
   if (/kitchen|tea-shop|tailor|toddy/.test(id)) return "the counter";
   if (/godown|under-construction|paddy|beach|waterfall|floor/.test(id)) return "the floor";
   if (/corridor|temple|prakaram|wall/.test(id)) return "the wall";
-  if (/bedroom|lodge|hotel|hostel|serviced|jacuzzi|spa|theatre|cinema|bus|train|auto|car|cyber|library|mall|photo/.test(id)) return "the seat";
+  if (/bedroom|lodge|hotel|hostel|serviced|jacuzzi|spa|theatre|cinema|bus|train|auto|car|cyber|net|library|mall|photo/.test(id)) return "the seat";
   return "the surface";
 }
 
@@ -258,19 +264,28 @@ export function assemblePrompt(
   place?: PlaceArg,
   camOverride?: CameraAngle,
 ): Assembled {
-  const tag: PoseTag = pose && POSE_CAMERA[pose] ? pose : "standing-front";
+  const allowed = place?.poses;
+  const tag: PoseTag =
+    pose && POSE_CAMERA[pose] && (!allowed || allowed.includes(pose))
+      ? pose
+      : (allowed?.[0] ?? "standing-front");
+  const light: Light =
+    place && !place.lights.includes(s.light) ? (place.lights[0] as Light) : s.light;
   const cast = castFor(s.genderMix, contact);
   const touch = s.touch ? TOUCH[s.touch] : undefined;
-  const base = contact ? BASE[tag] : undefined;
+  const base = contact && !GESTURE.includes(contact) ? BASE[tag] : undefined;
 
   // {front} is always his clothing, so no gender is needed. Where there is no
   // man in frame the token is overridden rather than left dangling.
+  const manDress = findDress(s.maleAge, s.maleDress, false)?.id ?? "";
   const front =
-    s.genderMix === "ff"
-      ? "the front of the other woman's body"
-      : s.genderMix === "solo-f"
-        ? "the front of her body"
-        : frontPhrase(findDress(s.maleAge, s.maleDress, false)?.id ?? "");
+    contact === "dick-hold" || contact === "dick-suck"
+      ? frontOpenPhrase(manDress)
+      : s.genderMix === "ff"
+        ? "the front of the other woman's body"
+        : s.genderMix === "solo-f"
+          ? "the front of her body"
+          : frontPhrase(manDress);
 
   const clause = contact
     ? (CONTACT[contact].clauses[tag] ?? GENERIC[contact])?.replace("{front}", front)
@@ -335,21 +350,21 @@ export function assemblePrompt(
         ? "move her hands to the other woman's hips"
         : "move his hands to her hips";
     return {
-      prompt: stripRed(`${head} ${geometry}. Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${clothLine} ${cam}. The contact point stays clear to the lens. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}.`, surface),
+      prompt: stripRed(`${head} ${geometry}. Keep both faces 100% identical to the references. If the arrangement drifts, ${drift}. ${clothLine} ${cam}. The contact point stays clear to the lens. ${cap(LIGHT_LABEL[light])}. ${cap(texture(s))}, ${s.ratio}.`, surface),
       negative: NEGATIVE,
       pose: tag,
       sheet,
-      light: s.light,
+      light,
     };
   }
 
   const sheetClause = sheet ? ` ${SHEET_RULE}.` : "";
 
   return {
-    prompt: stripRed(`${head} ${geometry}.${sheetClause} ${clothLine} ${cam}. The contact point stays clear to the lens. ${cap(LIGHT_LABEL[s.light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`, surface),
+    prompt: stripRed(`${head} ${geometry}.${sheetClause} ${clothLine} ${cam}. The contact point stays clear to the lens. ${cap(LIGHT_LABEL[light])}. ${cap(texture(s))}, ${s.ratio}${s.gemini ? GEMINI_TAIL : ""}.`, surface),
     negative: NEGATIVE,
     pose: tag,
     sheet,
-    light: s.light,
+    light,
   };
 }

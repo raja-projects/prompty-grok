@@ -116,7 +116,12 @@ export const CONTACT_CAMERA: Partial<
   "fingering-front": { "lying-back": { camera: "3/4", framing: "half-body" } },
   "thigh-kiss": { "lying-back": { camera: "3/4", framing: "half-body" } },
   "pussy-press-front": { "lying-back": { camera: "3/4", framing: "half-body" } },
-  "dick-hold": { "side-lying": { camera: "side", framing: "half-body" } },
+  "dick-hold": {
+    "side-lying": { camera: "side", framing: "half-body" },
+    "chair-sit": { camera: "side", framing: "half-body" },
+    "lap-facing": { camera: "side", framing: "half-body" },
+    "seated-edge": { camera: "side", framing: "close-up" },
+  },
   "pussy-rub-behind": { "side-lying": { camera: "side", framing: "half-body" } },
 };
 
@@ -191,15 +196,18 @@ export const CONTACT: Record<ContactAction, ContactDef> = {
   },
   "dick-hold": {
     label: "Dick hold",
-    camera: "3/4",
+    camera: "side",
     framing: "half-body",
-    poses: ["lying-back", "straddle-facing", "standing-front", "side-lying", "seated-edge-back"],
+    poses: ["lying-back", "straddle-facing", "standing-front", "side-lying", "seated-edge-back", "chair-sit", "lap-facing", "seated-edge"],
     clauses: {
-      "lying-back": "he kneels over her between her thighs with his weight on one forearm beside her head, her knees up either side of his hips; her hand slides down over her own belly and cups {front}",
-      "straddle-facing": "she sits high over his hips, leaning forward on one hand beside his shoulder, her other hand comes down between them, cupped over {front}; her face lifted to his",
-      "standing-front": "her arm reaching down between them, her fingers cupped over {front}; his hand at the back of her neck",
-      "side-lying": "her arm reaches back past her own hip, cupped over {front}",
-      "seated-edge-back": "he stands between her knees; she leans back on one hand and her other hand comes down between them, cupped over {front}",
+      "lying-back": "he kneels over her between her thighs with his weight on one forearm beside her head, her knees up either side of his hips; her hand slides down over her own belly and cups {front}, wrist working",
+      "straddle-facing": "she sits high over his hips, leaning forward on one hand beside his shoulder, her other hand comes down between them and cups {front}, wrist working; her face lifted to his",
+      "standing-front": "they stand close, her arm reaching down between them, her fingers cupped over {front}, wrist working; his hand at the back of her neck",
+      "side-lying": "they lie on their sides facing the same way, her arm reaching back past her own hip, cupped over {front}, wrist working; her head turned back over her shoulder",
+      "seated-edge-back": "he stands between her knees; she leans back on one hand and her other hand comes down between them and cups {front}, wrist working",
+      "chair-sit": "she is folded over from her own chair, her hand down into {front}, wrist working, her other hand flat on his thigh; he sits back with his head tipped",
+      "lap-facing": "she sits across his lap turned in to him, her hand down into {front}, wrist working, her forehead at his shoulder",
+      "seated-edge": "she sits on the edge of the desk turned in toward him, her hand down into {front}, wrist working, her chin down over it",
     },
   },
   "breast-press": {

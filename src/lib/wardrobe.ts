@@ -376,3 +376,16 @@ export function frontPhrase(id: string): string {
   if (id.includes("shirt")) return "the front of his shirt";
   return "the front of his clothing";
 }
+
+/** The same point, with the garment open. Hand-in-cloth actions only. */
+export function frontOpenPhrase(id: string): string {
+  if (id.includes("shorts")) return "the open front of his shorts";
+  if (id.includes("trousers") || id.includes("formal")) return "his open fly";
+  if (id.includes("track")) return "the open front of his track pants";
+  if (id.includes("mundu")) return "the fold of his mundu lifted aside";
+  if (id.includes("veshti")) return "the fold of his veshti lifted aside";
+  if (id.includes("dhoti")) return "the fold of his dhoti lifted aside";
+  if (id.includes("kurta")) return "the front of his kurta lifted";
+  if (id.includes("jubba")) return "the front of his jubba lifted";
+  return "his open fly";
+}
